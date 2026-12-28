@@ -309,6 +309,18 @@ func _eval_text(label: String, faction: Faction) -> String:
 
 var board_snapshot: BoardSnapshot
 
+## 逆伝播用の手作業プレイ記録として現在の盤面を保存する
+##
+## 保存先は res://shots/ss_{ターン数}_{プレイ回数}.json
+## ターン開始時はプレイ回数0、ActionSelect による行動を
+## 終える度にプレイ回数を増やしてから呼ぶ想定
+func save_snapshot_shot() -> void:
+	var path := "res://shots/ss_%02d_%02d.json" % [
+		turn_count, action_count
+	]
+	BoardSnapshot.capture(self).save_to_file(path)
+	add_log("盤面を保存: " + path.get_file())
+
 ## ボタンを押していろんなトリガーや命令の挙動を確認
 func _on_first_button_pressed() -> void:
 	#print("生存カード数:"+str(Card.get_instance_count()))
