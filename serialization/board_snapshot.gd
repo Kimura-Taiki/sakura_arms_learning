@@ -79,15 +79,23 @@ static func _get_faction(
 
 
 ## スナップショット保存用ファイルを作成
-func save_to_file() -> void:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+##
+## 保存先フォルダが無ければ作る
+func save_to_file(path: String = SAVE_PATH) -> void:
+	var dir := path.get_base_dir()
+	if not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	assert(file != null, "スナップショット保存ファイルを開けません")
 
 	var json_text := JSON.stringify(to_dict(), "\t")
 	file.store_string(json_text)
 	file.close()
 
-	print("Snapshot保存サイズ: ", FileAccess.get_file_as_bytes(SAVE_PATH).size(), " bytes")
+	print(
+		"Snapshot保存: ", path, " (",
+		FileAccess.get_file_as_bytes(path).size(), " bytes)"
+	)
 
 ## スナップショット保存用ファイルから復元
 static func load_from_file(path: String) -> BoardSnapshot:

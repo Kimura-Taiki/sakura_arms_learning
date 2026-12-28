@@ -160,6 +160,9 @@ func _select_action(card: Card) -> void:
 		)
 	else:
 		assert(false, "基本動作でもカードでもないやつがいる")
+	# 行動を終えた盤面を、プレイ回数を増やしてから記録する
+	board.action_count += 1
+	board.save_snapshot_shot()
 	board.update_eval_label()
 
 ## 基本動作に必要なコストの支払い
