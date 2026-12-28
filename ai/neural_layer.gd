@@ -30,6 +30,9 @@ var H: PackedFloat32Array
 ## 損失関数に対する生ベクトルZの勾配
 var D: PackedFloat32Array
 
+## 直近の順伝播で受け取った入力ベクトル。重み更新に使う
+var last_input: PackedFloat32Array
+
 ## 活性化関数
 var activation: Activation
 
@@ -114,6 +117,8 @@ func forward(input: PackedFloat32Array) -> PackedFloat32Array:
 	assert(H.size() == output_size, "Hの次元が不一致")
 	assert(D.size() == output_size, "Dの次元が不一致")
 
+	last_input = input.duplicate()
+
 	for q in range(output_size):
 		assert(W[q].size() == input_size, "重み行列の列数が不一致")
 		Z[q] = _dot(W[q], input) - B[q]
@@ -158,6 +163,31 @@ func backward(
 				value *= H[p] * (1.0 - H[p])
 
 		D[p] = value
+
+
+## 勾配Dを使って重みとバイアスを1回更新する
+##
+## 順伝播は Z = W・input - B なので、
+## dL/dW[q][p] = D[q] * last_input[p]、dL/dB[q] = -D[q] になる。
+## 呼び出す前に forward() と backward()（出力層はDの直接設定）が
+## 済んでいることが前提。逆伝播が重みを使うので、
+## 全層の backward() が終わってから各層で呼ぶこと。
+func apply_gradient(learning_rate: float) -> void:
+	assert(last_input.size() == input_size, "順伝播前の重み更新")
+	assert(D.size() == output_size, "勾配Dの次元が不一致")
+
+	for q in range(output_size):
+		var dq := D[q]
+		if dq == 0.0:
+			continue
+		var step := learning_rate * dq
+		var row := W[q]
+		for p in range(input_size):
+			var x := last_input[p]
+			if x != 0.0:
+				row[p] -= step * x
+		W[q] = row
+		B[q] += step
 
 
 ## ベクトル同士の内積

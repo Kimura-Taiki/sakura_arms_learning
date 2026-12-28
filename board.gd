@@ -97,6 +97,9 @@ func _ready() -> void:
 	#$Log.clear()
 	clear_log()
 	add_log("Board の準備が完了しました")
+	# 学習済み重みがあれば読み込む。無ければランダム初期化のまま
+	if eval_network.load_weights():
+		add_log("学習済み重みを読み込みました")
 	setup_mock_by_duel_setup()
 
 func setup_mock_faction(faction: Faction) -> void:
@@ -132,8 +135,8 @@ func setup_mock_by_duel_setup():
 	#duel_manager.duel(self, textures, textures)
 	duel_manager.duel(
 		self,
-		_create_00_a_deck_build(),
-		_create_00_a_deck_build(),
+		_create_00_b_deck_build(),
+		_create_00_b_deck_build(),
 		true
 	)
 
@@ -149,7 +152,7 @@ static func _create_00_a_deck_build():
 static func _create_00_b_deck_build():
 	var db := DeckBuild.new()
 	db.megamis = [M00HajimariB.new()]
-	for i in [1, 2, 3, 4, 5, 6, 9]:
+	for i in [1, 2, 3, 4, 5, 6, 7]:
 		db.textures.append(db.megamis[0].card_pool[i+1])
 	for i in [1, 2, 3]:
 		db.textures.append(db.megamis[0].card_pool[i+8])
@@ -333,7 +336,28 @@ func _on_first_button_pressed() -> void:
 	#print("board's vector")
 	#var bv: Array[float] = BoardVector.new(blue).to_array()
 	#print(str(bv.size())+"次ベクトル")
+	train_from_shots()
 	update_eval_label()
+
+
+## shots の盤面記録で評価ネットワークを学習し、重みを保存する
+##
+## 勝者は shots/result.json（{"winner": "blue"} 形式）があればそれを、
+## 無ければ青勝ちとして扱う。学習中は盤面を一時的に書き換えるので、
+## 対局の開始前か終了後に押す想定。
+func train_from_shots() -> void:
+	var result := BoardTrainer.train(self, eval_network)
+	if int(result.get("samples", 0)) == 0:
+		add_log("学習サンプルがありません")
+		return
+	eval_network.save_weights()
+	add_log(
+		"学習完了: %dサンプル 損失 %.4f → %.4f" % [
+			result["samples"],
+			result["initial_loss"],
+			result["final_loss"],
+		]
+	)
 
 
 ## ボタンを押していろんなトリガーや命令の挙動を確認
