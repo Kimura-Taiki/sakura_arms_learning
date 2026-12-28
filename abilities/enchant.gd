@@ -18,6 +18,8 @@ func effect(card: Card, board: Board) -> void:
 	card.root.show()
 	await board.enchant_charge_pay.pay_charge(card)
 	await initialize(card, board)
+	if card.root.sakura == 0:
+		await disenchant(card.root, board)
 
 ## 納
 func charge(card: Card, board: Board) -> int:

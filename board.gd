@@ -132,8 +132,8 @@ func setup_mock_by_duel_setup():
 	#duel_manager.duel(self, textures, textures)
 	duel_manager.duel(
 		self,
-		_create_00_b_deck_build(),
-		_create_00_b_deck_build(),
+		_create_00_a_deck_build(),
+		_create_00_a_deck_build(),
 		true
 	)
 
@@ -149,7 +149,7 @@ static func _create_00_a_deck_build():
 static func _create_00_b_deck_build():
 	var db := DeckBuild.new()
 	db.megamis = [M00HajimariB.new()]
-	for i in [1, 2, 3, 4, 5, 6, 7]:
+	for i in [1, 2, 3, 4, 5, 6, 9]:
 		db.textures.append(db.megamis[0].card_pool[i+1])
 	for i in [1, 2, 3]:
 		db.textures.append(db.megamis[0].card_pool[i+8])
