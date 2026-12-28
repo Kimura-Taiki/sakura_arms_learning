@@ -70,13 +70,13 @@ func _from_mulligan():
 	board.phase = Board.Phase.PreTurn
 
 func _from_pre_turn():
+	# ターン開始時の盤面をプレイ回数0として記録する
+	board.action_count = 0
+	board.save_snapshot_shot()
 	board.add_log(" ---------------- ")
 	board.add_log(
 		tp.fc_name+"：第"+str(board.turn_count)+"ターン"
 	)
-	# ターン開始時の盤面をプレイ回数0として記録する
-	board.action_count = 0
-	board.save_snapshot_shot()
 	if board.turn_count > 2:
 		board.phase = Board.Phase.InStartPhase
 		await StartPhase.new().execute(board)
