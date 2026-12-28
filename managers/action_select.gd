@@ -164,12 +164,12 @@ func _select_action(card: Card) -> void:
 
 ## 基本動作に必要なコストの支払い
 func _spend_basic_action_cost():
+	ctrl.do_standard_action()
 	if by_vigor:
 		ctrl.spend_vigor()
 		return
 	action_cost.holder.add_discard(action_cost)
 	action_cost.holder.hand_arrange_cards()
-	action_cost.controller.do_standard_action()
 
 ## 基本動作を命令化
 ##

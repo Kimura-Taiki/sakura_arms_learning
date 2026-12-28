@@ -12,7 +12,7 @@ func resolve(event: Event, turn_player: Faction):
 	if triggers.is_empty():
 		return
 	board.add_log("誘発："+event.name)
-	_resolve_triggers(
+	await _resolve_triggers(
 		#event, _collect_triggers(event), turn_player
 		event, triggers, turn_player
 	)

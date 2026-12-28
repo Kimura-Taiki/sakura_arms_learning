@@ -21,7 +21,7 @@ func execute(
 	attack = new_attack
 	card = new_card
 	board = new_board
-	stats = attack.stats(card, board)
+	#stats = attack.stats(card, board)
 	first_damages = []
 	second_damages = []
 	_apply_modifiers(_modifiers())
@@ -129,6 +129,8 @@ func _get_reaction_choices() -> Array[Card]:
 		> c.controller.flare.sakura or c.usage != \
 		Card.UsageState.Unused):
 			continue
+		if not c.can_play(board):
+			continue
 		var reactable := true
 		for rf in stats.reactable_funcs:
 			if not rf.call(c, card, board):
@@ -167,6 +169,7 @@ func _overcome_pipe(
 func _apply_modifiers(
 	modifiers: Array[Modifier],
 ) -> void:
+	stats = attack.stats(card, board)
 	modifiers.sort_custom(func(a: Modifier, b: Modifier) -> bool:
 		return a.priority < b.priority
 	)

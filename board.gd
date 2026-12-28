@@ -122,24 +122,33 @@ func setup_mock_faction(faction: Faction) -> void:
 		)
 
 func setup_mock_by_duel_setup():
-	var textures: Array[String] = []
-	for i in [1, 2, 3, 4, 5, 6, 7]:
-		textures.append("00_hajimari_a_n_"+str(i))
-	for i in [1, 2, 3]:
-		textures.append("00_hajimari_a_s_"+str(i))
+	#var textures: Array[String] = []
+	#for i in [1, 2, 3, 4, 5, 6, 7]:
+	#	textures.append("00_hajimari_a_n_"+str(i))
+	#for i in [1, 2, 3]:
+	#	textures.append("00_hajimari_a_s_"+str(i))
 	#DuelSetup.new().setup(self, textures, textures)
 	duel_manager = DuelManager.new()
 	#duel_manager.duel(self, textures, textures)
 	duel_manager.duel(
 		self,
-		_create_00_a_deck_build(),
-		_create_00_a_deck_build(),
+		_create_00_b_deck_build(),
+		_create_00_b_deck_build(),
 		true
 	)
 
 static func _create_00_a_deck_build():
 	var db := DeckBuild.new()
 	db.megamis = [M00HajimariA.new()]
+	for i in [1, 2, 3, 4, 5, 6, 7]:
+		db.textures.append(db.megamis[0].card_pool[i+1])
+	for i in [1, 2, 3]:
+		db.textures.append(db.megamis[0].card_pool[i+8])
+	return db
+
+static func _create_00_b_deck_build():
+	var db := DeckBuild.new()
+	db.megamis = [M00HajimariB.new()]
 	for i in [1, 2, 3, 4, 5, 6, 7]:
 		db.textures.append(db.megamis[0].card_pool[i+1])
 	for i in [1, 2, 3]:
@@ -201,7 +210,7 @@ func effect_by_textures(
 
 ## ターンプレイヤーを自動代入して ResolveTriggers.resolve する
 func resolve_triggers(event: Event):
-	resolve_triggers_manager.resolve(event, turn_player)
+	await resolve_triggers_manager.resolve(event, turn_player)
 
 func _on_scene_back():
 	$SceneBack.hide()
