@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cgux2451ohh63"]
+
+[ext_resource type="Script" uid="uid://bwdsn4qb8oddu" path="res://fan_switch.gd" id="1_rrhci"]
+
+[node name="FanSwitch" type="Button" unique_id=2124751781]
+offset_right = 192.0
+offset_bottom = 144.0
+theme_override_font_sizes/font_size = 32
+text = "切札へ"
+script = ExtResource("1_rrhci")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

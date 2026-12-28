@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dt26y10j8rq2h"]
+
+[ext_resource type="Script" uid="uid://ctuaa8woldek6" path="res://view_board.gd" id="1_mck1i"]
+
+[node name="ViewBoard" type="Button" unique_id=1266285504]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mck1i")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

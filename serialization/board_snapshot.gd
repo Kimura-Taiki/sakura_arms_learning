@@ -1,0 +1,156 @@
+class_name BoardSnapshot
+extends RefCounted
+const SAVE_PATH := "user://board_snapshot.json"
+
+var turn_player: Faction.FactionColor
+var turn_count: int
+var action_count: int
+var phase: Board.Phase
+var log_rows: Array[String]
+
+var distance: int
+var shadow: int
+
+var blue: FactionSnapshot
+var red: FactionSnapshot
+
+
+static func capture(board: Board) -> BoardSnapshot:
+	var snapshot := BoardSnapshot.new()
+
+	snapshot.turn_player = board.turn_player.faction_color
+	snapshot.turn_count = board.turn_count
+	snapshot.action_count = board.action_count
+	snapshot.phase = board.phase
+	snapshot.log_rows = board.get_all()
+
+	snapshot.distance = board.distance.sakura
+	snapshot.shadow = board.shadow.sakura
+
+	snapshot.blue = FactionSnapshot.capture(board.blue)
+	snapshot.red = FactionSnapshot.capture(board.red)
+
+	return snapshot
+
+
+func restore(board: Board) -> void:
+	# 既存の盤面と陣営の対応を確認
+	assert(
+		board.blue.faction_color == Faction.FactionColor.Blue,
+		"Boardの青陣営が正しく初期化されていません"
+	)
+	assert(
+		board.red.faction_color == Faction.FactionColor.Red,
+		"Boardの赤陣営が正しく初期化されていません"
+	)
+
+	# 共有パラメータ
+	board.distance.sakura = distance
+	board.shadow.sakura = shadow
+
+	# 陣営ごとの状態
+	#blue.restore(board.blue)
+	#red.restore(board.red)
+	blue.restore(board.blue)
+	red.restore(board.red)
+
+	# ターン情報
+	board.turn_player = _get_faction(board, turn_player)
+	board.turn_count = turn_count
+	board.action_count = action_count
+	board.phase = phase
+	board.end_button_change()
+	board.set_all(log_rows)
+	#board.add_log("盤面読込")
+
+
+static func _get_faction(
+	board: Board,
+	color: Faction.FactionColor
+) -> Faction:
+	match color:
+		Faction.FactionColor.Blue:
+			return board.blue
+		Faction.FactionColor.Red:
+			return board.red
+		_:
+			assert(false, "ターンプレイヤーにWhiteは指定できません")
+			return board.blue
+
+
+## スナップショット保存用ファイルを作成
+func save_to_file() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	assert(file != null, "スナップショット保存ファイルを開けません")
+
+	var json_text := JSON.stringify(to_dict(), "\t")
+	file.store_string(json_text)
+	file.close()
+
+	print("Snapshot保存サイズ: ", FileAccess.get_file_as_bytes(SAVE_PATH).size(), " bytes")
+
+## スナップショット保存用ファイルから復元
+static func load_from_file(path: String) -> BoardSnapshot:
+	if not FileAccess.file_exists(path):
+		push_error("スナップショット保存ファイルが存在しません")
+		return null
+
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		push_error("スナップショット保存ファイルを開けません")
+		return null
+
+	var json_text := file.get_as_text()
+	file.close()
+
+	var json := JSON.new()
+	var error := json.parse(json_text)
+
+	if error != OK:
+		push_error(
+			"JSON解析エラー: %s (行 %d)"
+			% [json.get_error_message(), json.get_error_line()]
+		)
+		return null
+
+	if not json.data is Dictionary:
+		push_error("スナップショットのJSON形式が不正です")
+		return null
+
+	return from_dict(json.data)
+
+## BoardSnapshot を辞書型に
+##
+## from_dict と同期を取るように
+func to_dict() -> Dictionary:
+	return {
+		"turn_player": turn_player,
+		"turn_count": turn_count,
+		"action_count": action_count,
+		"phase": phase,
+		"log_rows": log_rows,
+		"distance": distance,
+		"shadow": shadow,
+		"blue": blue.to_dict(),
+		"red": red.to_dict(),
+	}
+
+## 辞書型を BoardSnapshot に
+##
+## to_dict と同期を取るように
+static func from_dict(data: Dictionary) -> BoardSnapshot:
+	var snapshot := BoardSnapshot.new()
+
+	snapshot.turn_player = data["turn_player"] as Faction.FactionColor
+	snapshot.turn_count = data["turn_count"]
+	snapshot.action_count = data["action_count"]
+	snapshot.phase = data["phase"] as Board.Phase
+	snapshot.log_rows.assign(data["log_rows"])
+
+	snapshot.distance = data["distance"]
+	snapshot.shadow = data["shadow"]
+
+	snapshot.blue = FactionSnapshot.from_dict(data["blue"])
+	snapshot.red = FactionSnapshot.from_dict(data["red"])
+
+	return snapshot

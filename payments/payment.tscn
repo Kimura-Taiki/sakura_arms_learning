@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://b6rifc3s8g3p0"]
+
+[ext_resource type="Script" uid="uid://cnf1ltolucf0a" path="res://payments/payment.gd" id="1_1rvtc"]
+[ext_resource type="PackedScene" uid="uid://bbq023ljj2ws0" path="res://payments/bar.tscn" id="1_lwjuk"]
+
+[node name="Payment" type="Control" unique_id=425388713]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 368.0
+offset_bottom = 239.0
+offset_transform_enabled = true
+script = ExtResource("1_1rvtc")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=337799383]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+offset_transform_enabled = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1037575804]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="PanelContainer/VBoxContainer" unique_id=805817377]
+layout_mode = 2
+text = "納の支払い"
+
+[node name="ShadowBar" parent="PanelContainer/VBoxContainer" unique_id=217775494 instance=ExtResource("1_lwjuk")]
+layout_mode = 2
+tag = "塵"
+
+[node name="AuraBar" parent="PanelContainer/VBoxContainer" unique_id=1227048622 instance=ExtResource("1_lwjuk")]
+layout_mode = 2
+tag = "纏"
+
+[node name="SeedBar" parent="PanelContainer/VBoxContainer" unique_id=966132907 instance=ExtResource("1_lwjuk")]
+layout_mode = 2
+tag = "種"
+
+[node name="Remaining" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1586351906]
+layout_mode = 2
+text = "指定済み　4/4"
+
+[node name="Confirm" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1706852809]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "納を確定"

@@ -1,0 +1,98 @@
+class_name DuelManager
+extends RefCounted
+var board: Board
+var tp: Faction:
+	get:
+		return board.turn_player
+
+## 桜花決闘を最初から最後まで通しで行う命令
+func duel(
+	new_board: Board, blue_db: DeckBuild, red_db: DeckBuild,
+	quick: bool = false
+):
+	board = new_board
+	_init_by_db(blue_db, red_db, quick)
+	await _duel_loop()
+
+func _mulligan(faction: Faction):
+	var mulligan_cards := board.mulligan.cards
+	var hand_cards := faction.hand.get_cards()
+
+	assert(mulligan_cards.size() == hand_cards.size(),
+		"Mulligan 側の size と hand 側の size が違う"
+	)
+	board.add_log(faction.fc_name+"のマリガン")
+	board.mulligan.initialize(hand_cards)
+
+	board.view_source = board.mulligan
+	board.exit_view_mode()
+
+	var cards_to_return: Array[Card] = \
+		await board.mulligan.mulligan_confirmed
+
+	var draw_count := cards_to_return.size()
+
+	board.add_log(
+		faction.fc_name+"は手札を全て保った"
+		if draw_count == 0 else
+		faction.fc_name+"は"+str(draw_count)+"枚引き直した"
+	)
+	for mulligan_card in cards_to_return:
+		faction.add_library(mulligan_card.root)
+
+	for i in range(draw_count):
+		await faction.draw()
+	board.add_log("")
+
+func _duel_loop():
+	while true:
+		match board.phase:
+			Board.Phase.PreMulligan:
+				await _from_mulligan()
+			Board.Phase.PreTurn:
+				await _from_pre_turn()
+			Board.Phase.InMainPhase:
+				await _from_in_main_phase()
+
+func _init_by_db(
+	blue_db: DeckBuild, red_db: DeckBuild, quick: bool
+):
+	if quick:
+		DuelSetup.new().quick_setup(board, blue_db, red_db)
+		board.phase = Board.Phase.PreTurn
+	else:
+		DuelSetup.new().setup(board, blue_db, red_db)
+		board.phase = Board.Phase.PreMulligan
+
+func _from_mulligan():
+	await _mulligan(board.blue)
+	await _mulligan(board.red)
+	board.phase = Board.Phase.PreTurn
+
+func _from_pre_turn():
+	board.add_log(" ---------------- ")
+	board.add_log(
+		tp.fc_name+"：第"+str(board.turn_count)+"ターン"
+	)
+	if board.turn_count > 2:
+		board.phase = Board.Phase.InStartPhase
+		await StartPhase.new().execute(board)
+	board.phase = Board.Phase.InMainPhase
+	board.add_log(" ---------------- ")
+	board.add_log(tp.fc_name+"のメインフェイズ")
+	board.add_log(" ---------------- ")
+
+func _from_in_main_phase():
+	board.free_view_mode()
+	await board.main_phase_end
+	board.other_phase_mode()
+	board.phase = Board.Phase.InEndPhase
+	await EndPhase.new().execute(board)
+	tp.do_clear_restrictions()
+	tp.opposite.do_clear_restrictions()
+	board.turn_player = tp.opposite
+	board.turn_count += 1
+	board.end_button_change()
+	board.add_log("")
+	board.add_log("")
+	board.phase = Board.Phase.PreTurn

@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://d31ylfgqj1qnk"]
+
+[ext_resource type="Script" uid="uid://6gh7gue3g6w7" path="res://log.gd" id="1_5gxlv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a0a2b"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="Theme" id="Theme_vgnok"]
+VScrollBar/styles/grabber = null
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_a0a2b")
+
+[node name="Log" type="Control" unique_id=580549360]
+custom_minimum_size = Vector2(500, 1080)
+custom_maximum_size = Vector2(500, 1080)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 500.0
+offset_bottom = 1080.0
+offset_transform_enabled = true
+script = ExtResource("1_5gxlv")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2082602559]
+custom_minimum_size = Vector2(0, 1080)
+custom_maximum_size = Vector2(-1, 1080)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1453303368]
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_constants/separation = 8
+
+[node name="GameLog" type="Label" parent="PanelContainer/VBoxContainer" unique_id=951194035]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 24
+text = "Game Log"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PanelContainer/VBoxContainer" unique_id=1929800238]
+custom_minimum_size = Vector2(0, 1040)
+custom_maximum_size = Vector2(-1, 1040)
+layout_mode = 2
+size_flags_vertical = 17
+offset_transform_enabled = true
+mouse_filter = 0
+theme = SubResource("Theme_vgnok")
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="History" type="RichTextLabel" parent="PanelContainer/VBoxContainer/ScrollContainer" unique_id=1191578119]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 17
+size_flags_vertical = 0
+offset_transform_enabled = true
+theme_override_font_sizes/normal_font_size = 24
+theme_override_font_sizes/bold_font_size = 24
+theme_override_font_sizes/bold_italics_font_size = 24
+theme_override_font_sizes/italics_font_size = 24
+theme_override_font_sizes/mono_font_size = 24
+text = "RichText 1
+RichText 2
+RichText 3
+RichText 4
+RichText 5
+RichText 6
+RichText 7
+RichText 8
+RichText 9
+RichText 10
+"
+fit_content = true
+scroll_active = false
+autowrap_mode = 2
+context_menu_enabled = true

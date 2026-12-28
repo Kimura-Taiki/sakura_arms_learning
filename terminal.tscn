@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bs1p11cqe4bvw"]
+
+[ext_resource type="Script" uid="uid://du7opncxaeq7f" path="res://terminal.gd" id="1_sxuvd"]
+
+[node name="Terminal" type="Control" unique_id=560297864]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -96.0
+offset_top = -72.0
+offset_right = 96.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sxuvd")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1697725928]
+position = Vector2(72, 72)

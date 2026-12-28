@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dyucewtqvnc3t"]
+
+[ext_resource type="Script" uid="uid://dxpgwggrnomac" path="res://scene_back.gd" id="1_kpw0t"]
+
+[node name="SceneBack" type="Button" unique_id=1266285504]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_kpw0t")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

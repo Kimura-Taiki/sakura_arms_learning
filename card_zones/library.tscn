@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://bdivmrvhpyvlc"]
+
+[ext_resource type="Script" uid="uid://dts106dvhf6wp" path="res://library.gd" id="1_iuo7c"]
+[ext_resource type="Texture2D" uid="uid://cr5260tec0a6s" path="res://pic/icon_library.png" id="2_iuo7c"]
+[ext_resource type="PackedScene" uid="uid://becr125etv6eb" path="res://pile.tscn" id="3_olk84"]
+
+[node name="Library" type="Button" unique_id=1327407705]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -96.0
+offset_top = -72.0
+offset_right = 96.0
+offset_bottom = 72.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_iuo7c")
+metadata/_edit_group_ = true
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1697725928]
+position = Vector2(72, 72)
+texture = ExtResource("2_iuo7c")
+
+[node name="Value" type="Label" parent="." unique_id=1740125185]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -137.0
+offset_top = -82.5
+offset_bottom = 82.5
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 12
+theme_override_font_sizes/font_size = 120
+text = "0"
+horizontal_alignment = 2
+
+[node name="Pile" parent="." unique_id=275506999 instance=ExtResource("3_olk84")]
+layout_mode = 0
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

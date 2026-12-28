@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://bnarkq535h5ok"]
+
+[ext_resource type="Script" uid="uid://bxdbtjvns5s0d" path="res://card_list.gd" id="1_5q3mj"]
+[ext_resource type="PackedScene" uid="uid://becr125etv6eb" path="res://pile.tscn" id="2_aim77"]
+
+[node name="CardList" type="Control" unique_id=1890023545]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 3100.0
+offset_bottom = 900.0
+script = ExtResource("1_5q3mj")
+metadata/_edit_group_ = true
+
+[node name="OutRect" type="ColorRect" parent="." unique_id=2036447042]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1550.0
+offset_top = -450.0
+offset_right = 1550.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.7372549, 0.56078434, 0.56078434, 1)
+
+[node name="InRect" type="ColorRect" parent="." unique_id=1790112594]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1530.0
+offset_top = -430.0
+offset_right = 1530.0
+offset_bottom = 430.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Pile" parent="." unique_id=275506999 instance=ExtResource("2_aim77")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_right = -20.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2

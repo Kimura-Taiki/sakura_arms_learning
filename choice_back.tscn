@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://cgvfcj1nwex3c"]
+
+[ext_resource type="Script" uid="uid://d1071pm5t1m1e" path="res://choice_back.gd" id="1_i2o4y"]
+
+[node name="ChoiceBack" type="Button" unique_id=1266285504]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_i2o4y")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]

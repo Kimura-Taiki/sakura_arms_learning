@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://dblu5regwo0h4"]
+
+[ext_resource type="Script" uid="uid://c3b828pslmblw" path="res://faction.gd" id="1_uexxa"]
+[ext_resource type="PackedScene" uid="uid://brfjlplu8v4i" path="res://params.tscn" id="2_uy68n"]
+[ext_resource type="PackedScene" uid="uid://bpkq37yxk6wtf" path="res://fan.tscn" id="4_unahs"]
+[ext_resource type="PackedScene" uid="uid://bnarkq535h5ok" path="res://card_list.tscn" id="4_xgtw1"]
+
+[node name="Faction" type="Control" unique_id=1978146835]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -456.0
+offset_bottom = -360.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_uexxa")
+metadata/_edit_group_ = true
+
+[node name="Params" parent="." unique_id=1801051067 instance=ExtResource("2_uy68n")]
+layout_mode = 0
+
+[node name="Hand" parent="." unique_id=1102800336 instance=ExtResource("4_unahs")]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 384.0
+offset_top = 0.0
+offset_right = 2184.0
+offset_bottom = 1200.0
+grow_horizontal = 1
+grow_vertical = 1
+scale = Vector2(0.6, 0.6)
+
+[node name="Ultimate" parent="." unique_id=1363924426 instance=ExtResource("4_unahs")]
+layout_mode = 1
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 384.0
+offset_top = 0.0
+offset_right = 2184.0
+offset_bottom = 1200.0
+grow_horizontal = 1
+grow_vertical = 1
+scale = Vector2(0.6, 0.6)
+
+[node name="Enchant" parent="." unique_id=1890023545 instance=ExtResource("4_xgtw1")]
+layout_mode = 1
+offset_left = 456.0
+offset_top = 448.0
+offset_right = 3556.0
+offset_bottom = 1348.0
+scale = Vector2(0.3, 0.3)

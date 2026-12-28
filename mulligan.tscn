@@ -1,0 +1,42 @@
+[gd_scene format=3 uid="uid://gqdc3hrfbjbj"]
+
+[ext_resource type="PackedScene" uid="uid://f82xjut53r0e" path="res://card.tscn" id="1_card"]
+[ext_resource type="Script" uid="uid://df5l7g284nto5" path="res://mulligan.gd" id="2_script"]
+
+[node name="Mulligan" type="VBoxContainer" unique_id=314915567]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = -32.0
+theme_override_constants/separation = 32
+script = ExtResource("2_script")
+
+[node name="Label" type="Label" parent="." unique_id=1098022610]
+layout_mode = 2
+theme_override_constants/outline_size = 20
+theme_override_font_sizes/font_size = 48
+text = "戻すカードを選択してください"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=41078541]
+layout_mode = 2
+theme_override_constants/separation = 32
+alignment = 1
+
+[node name="Card" parent="HBoxContainer" unique_id=125499918 instance=ExtResource("1_card")]
+layout_mode = 2
+
+[node name="Card2" parent="HBoxContainer" unique_id=745611014 instance=ExtResource("1_card")]
+layout_mode = 2
+
+[node name="Card3" parent="HBoxContainer" unique_id=1256496988 instance=ExtResource("1_card")]
+layout_mode = 2
+
+[node name="Confirm" type="Button" parent="." unique_id=1271969840]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "決定"

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cry6bap823tlq"]
+
+[ext_resource type="PackedScene" uid="uid://b4sx85ifxiogi" path="res://dmgs/damage.tscn" id="1_s1ems"]
+[ext_resource type="Script" uid="uid://lievyk6tdwgt" path="res://dmgs/aura_damage.gd" id="2_k7rwg"]
+[ext_resource type="Texture2D" uid="uid://cq1m05xg4fg8b" path="res://cards/dmg_aa_d.png" id="3_otbrf"]
+
+[node name="AuraDamage" unique_id=1559743801 instance=ExtResource("1_s1ems")]
+script = ExtResource("2_k7rwg")
+
+[node name="TextureRect" parent="." index="0" unique_id=677488181]
+texture = ExtResource("3_otbrf")

@@ -1,0 +1,226 @@
+[gd_scene format=3 uid="uid://csq0xqdjnoax5"]
+
+[ext_resource type="Script" uid="uid://o02dakcb67te" path="res://board.gd" id="1_jqgjh"]
+[ext_resource type="PackedScene" uid="uid://dblu5regwo0h4" path="res://faction.tscn" id="1_p0ybc"]
+[ext_resource type="Texture2D" uid="uid://bao8srxaybbrs" path="res://pic/icon_mpe_blue.png" id="2_ftc52"]
+[ext_resource type="PackedScene" uid="uid://cgvfcj1nwex3c" path="res://choice_back.tscn" id="2_tngv2"]
+[ext_resource type="PackedScene" uid="uid://ki5kfk3dbww2" path="res://sakura_zones/distance.tscn" id="3_mgc1s"]
+[ext_resource type="PackedScene" uid="uid://dyucewtqvnc3t" path="res://scene_back.tscn" id="3_vf5bc"]
+[ext_resource type="PackedScene" uid="uid://dem4b05k5qaay" path="res://sakura_zones/shadow.tscn" id="4_rq8yp"]
+[ext_resource type="PackedScene" uid="uid://d31ylfgqj1qnk" path="res://log.tscn" id="6_lxheh"]
+[ext_resource type="PackedScene" uid="uid://dt26y10j8rq2h" path="res://view_board.tscn" id="6_rq8yp"]
+[ext_resource type="PackedScene" uid="uid://dpw0k16wqs5k4" path="res://card_zones/nest.tscn" id="7_ftc52"]
+[ext_resource type="PackedScene" uid="uid://bnarkq535h5ok" path="res://card_zones/card_list.tscn" id="10_ftc52"]
+[ext_resource type="PackedScene" uid="uid://b6rifc3s8g3p0" path="res://payments/payment.tscn" id="11_y1vqq"]
+[ext_resource type="Script" uid="uid://bpmbcyf5mo603" path="res://managers/attack_execute.gd" id="12_5qf1t"]
+[ext_resource type="Script" uid="uid://bx7fe3udi1ypk" path="res://managers/play_card.gd" id="13_1rang"]
+[ext_resource type="PackedScene" uid="uid://gqdc3hrfbjbj" path="res://mulligan.tscn" id="13_lutf5"]
+[ext_resource type="Script" uid="uid://bscs00cay4cqn" path="res://managers/effect_execute.gd" id="14_o821d"]
+[ext_resource type="Script" uid="uid://bajla4adly544" path="res://managers/choice_effect.gd" id="15_enpss"]
+[ext_resource type="Script" uid="uid://c5jxo8knfa2xe" path="res://managers/action_select.gd" id="16_7plpp"]
+[ext_resource type="Script" uid="uid://26teiamcf47p" path="res://managers/enchant_charge_pay.gd" id="19_b65qd"]
+[ext_resource type="Script" uid="uid://by5dcyrqnjbqy" path="res://managers/resolve_triggers.gd" id="19_y1vqq"]
+[ext_resource type="Script" uid="uid://dtqrwjmtiabfx" path="res://managers/options_choice.gd" id="20_ftc52"]
+[ext_resource type="Texture2D" uid="uid://d2f2801oob7ob" path="res://pic/icon_first.png" id="22_8issi"]
+[ext_resource type="Texture2D" uid="uid://bfu5sddln6wlk" path="res://pic/icon_second.png" id="23_mrqbj"]
+
+[node name="Board" type="Control" unique_id=317375813]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_jqgjh")
+
+[node name="MainPhaseEnd" type="Button" parent="." unique_id=1543721402]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -152.0
+offset_right = 152.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 48
+text = "((青))
+手番了"
+icon = ExtResource("2_ftc52")
+
+[node name="ChoiceBack" parent="." unique_id=1266285504 instance=ExtResource("2_tngv2")]
+visible = false
+layout_mode = 1
+
+[node name="Blue" parent="." unique_id=1978146835 instance=ExtResource("1_p0ybc")]
+layout_mode = 1
+offset_left = 480.0
+offset_top = 648.0
+offset_right = 24.0
+offset_bottom = 288.0
+scale = Vector2(0.6, 0.6)
+
+[node name="Red" parent="." unique_id=1229170429 instance=ExtResource("1_p0ybc")]
+layout_mode = 1
+offset_left = 1360.0
+offset_top = 432.0
+offset_right = 904.0
+offset_bottom = 72.0
+rotation = 3.1415927
+scale = Vector2(0.6, 0.6)
+
+[node name="Distance" parent="." unique_id=560297864 instance=ExtResource("3_mgc1s")]
+layout_mode = 1
+offset_left = -192.0
+offset_right = 0.0
+
+[node name="Shadow" parent="." unique_id=1482844522 instance=ExtResource("4_rq8yp")]
+layout_mode = 1
+offset_left = 0.0
+offset_right = 192.0
+
+[node name="Log" parent="." unique_id=1869848516 instance=ExtResource("6_lxheh")]
+custom_minimum_size = Vector2(0, 0)
+custom_maximum_size = Vector2(-1, -1)
+layout_mode = 1
+offset_left = 1650.0
+offset_right = 1650.0
+
+[node name="Nest" parent="." unique_id=1890023545 instance=ExtResource("7_ftc52")]
+layout_mode = 0
+scale = Vector2(0.2, 0.2)
+
+[node name="EvalLabel" type="Label" parent="." unique_id=964228592]
+layout_mode = 1
+offset_top = 676.0
+offset_right = 96.0
+offset_bottom = 725.0
+theme_override_font_sizes/font_size = 48
+text = "青:80%(500)
+赤:20%(-500)"
+
+[node name="SceneBack" parent="." unique_id=923716249 instance=ExtResource("3_vf5bc")]
+visible = false
+layout_mode = 1
+
+[node name="ViewBoard" parent="." unique_id=883537113 instance=ExtResource("6_rq8yp")]
+visible = false
+layout_mode = 1
+
+[node name="CardList" parent="." unique_id=376653242 instance=ExtResource("10_ftc52")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -775.0
+offset_top = -230.0
+offset_right = 2325.0
+offset_bottom = 670.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+
+[node name="ChoiceList" parent="." unique_id=839648385 instance=ExtResource("10_ftc52")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -775.0
+offset_top = -225.0
+offset_right = 2325.0
+offset_bottom = 675.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.5, 0.5)
+
+[node name="Payment" parent="." unique_id=425388713 instance=ExtResource("11_y1vqq")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -593.0
+offset_top = -383.0
+offset_right = -225.0
+offset_bottom = -144.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(3, 3)
+
+[node name="Mulligan" parent="." unique_id=314915567 instance=ExtResource("13_lutf5")]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -768.0
+offset_top = -439.0
+offset_right = 1132.0
+offset_bottom = 642.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.8, 0.8)
+
+[node name="Managers" type="Node" parent="." unique_id=1273659491]
+
+[node name="AttackExecute" type="Node" parent="Managers" unique_id=456260431]
+script = ExtResource("12_5qf1t")
+
+[node name="PlayCard" type="Node" parent="Managers" unique_id=1264663197]
+script = ExtResource("13_1rang")
+
+[node name="EffectExecute" type="Node" parent="Managers" unique_id=1370061746]
+script = ExtResource("14_o821d")
+
+[node name="ChoiceEffect" type="Node" parent="Managers" unique_id=665845231]
+script = ExtResource("15_enpss")
+
+[node name="ActionSelect" type="Node" parent="Managers" unique_id=127871050]
+script = ExtResource("16_7plpp")
+
+[node name="EnchantChargePay" type="Node" parent="Managers" unique_id=251136641]
+script = ExtResource("19_b65qd")
+
+[node name="ResolveTriggers" type="Node" parent="Managers" unique_id=478702217]
+script = ExtResource("19_y1vqq")
+
+[node name="OptionsChoice" type="Node" parent="Managers" unique_id=557354879]
+script = ExtResource("20_ftc52")
+
+[node name="FirstButton" type="Button" parent="." unique_id=754388854]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -276.0
+offset_right = 444.0
+offset_bottom = -124.0
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+text = "生存カード数"
+icon = ExtResource("22_8issi")
+
+[node name="SecondButton" type="Button" parent="." unique_id=1097779691]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -76.0
+offset_right = 444.0
+offset_bottom = 76.0
+grow_vertical = 2
+theme_override_font_sizes/font_size = 48
+text = "生存カード数"
+icon = ExtResource("23_mrqbj")
+
+[connection signal="pressed" from="MainPhaseEnd" to="." method="_on_main_phase_end_pressed"]
+[connection signal="pressed" from="FirstButton" to="." method="_on_first_button_pressed"]
+[connection signal="pressed" from="SecondButton" to="." method="_on_second_button_pressed"]

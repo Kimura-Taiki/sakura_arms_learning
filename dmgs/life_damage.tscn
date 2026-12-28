@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://7gcvprixafde"]
+
+[ext_resource type="PackedScene" uid="uid://b4sx85ifxiogi" path="res://dmgs/damage.tscn" id="1_l8xt7"]
+[ext_resource type="Script" uid="uid://dkf02htwfcuce" path="res://dmgs/life_damage.gd" id="2_xdp3m"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_rl78v"]
+load_path = "res://.godot/imported/dmg_al_af.png-567391be70fdbbf80d7a2d09fe6d5a39.ctex"
+
+[node name="LifeDamage" unique_id=1559743801 instance=ExtResource("1_l8xt7")]
+script = ExtResource("2_xdp3m")
+
+[node name="TextureRect" parent="." index="0" unique_id=677488181]
+texture = SubResource("CompressedTexture2D_rl78v")
