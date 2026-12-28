@@ -180,6 +180,10 @@ func _apply_modifiers(
 			reference = stats.copy()
 			priority = modifier.priority
 		modifier.apply(stats, reference, board)
+	# ダメージは負にならない。患い・苦ノ外套等で
+	# 0未満になった場合は0として扱う
+	stats.aura_damage = maxi(0, stats.aura_damage)
+	stats.life_damage = maxi(0, stats.life_damage)
 
 func _modifiers(reacting_card: Card = null) -> Array[Modifier]:
 	var ms: Array[Modifier] = []

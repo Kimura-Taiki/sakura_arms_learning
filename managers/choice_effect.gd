@@ -21,7 +21,10 @@ func choice_by_cards(
 	if options.is_empty():
 		board.add_log(faction.fc_name+"には選択肢が無かった")
 	elif options.size() == 1:
-		choiced_card = options[0]
+		# board.choice_card は root を返すので、単一選択肢でも
+		# 戻り値の同一性を揃える。揃えないと呼び出し側で
+		# root 側のカードが解放されずリークする
+		choiced_card = options[0].root
 	else:
 		choiced_card = await board.choice_card(options)
 	board.add_log(
