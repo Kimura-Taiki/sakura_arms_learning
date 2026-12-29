@@ -5,3 +5,5 @@
 cards/
 # 手作業プレイの盤面記録
 shots/
+# 学習済み重み（学習ボタンで生成される）
+ai/weights.json
