@@ -329,6 +329,10 @@ func _remap_card(card: Card) -> Card:
 ## 1になるようにする。片側だけだと過剰適応時に
 ## 双方とも高い勝率を出すことがある。
 func evaluate(faction: Faction) -> float:
+	if faction.life.sakura <= 0:
+		return 0.0
+	if faction.opposite.life.sakura <= 0:
+		return 1.0
 	if winner == faction:
 		return 1.0
 	if winner != null:
@@ -461,8 +465,8 @@ func save_snapshot_shot() -> void:
 	shot_recorder.save_snapshot_shot()
 
 ## 勝敗をresult.jsonへ書く（ShotRecorderへ委譲）
-func save_result(winner_faction: Faction) -> void:
-	shot_recorder.save_result(winner_faction)
+func save_result(winner: Faction) -> void:
+	shot_recorder.save_result(winner)
 
 func _on_first_button_pressed() -> void:
 	#print("生存カード数:"+str(Card.get_instance_count()))

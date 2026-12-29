@@ -96,7 +96,7 @@ func on_duel_finished(finished_winner: Faction) -> void:
 			]
 			board.add_log(summary)
 			print(summary)
-			board.get_tree().quit.call_deferred()
+			board.get_tree().quit()
 		return
 	_tally(finished_winner)
 	batch_remaining -= 1
@@ -105,10 +105,7 @@ func on_duel_finished(finished_winner: Faction) -> void:
 		batch_index, batch_remaining,
 		batch_wins["blue"], batch_wins["red"], batch_wins["draw"],
 	])
-	# 対局が _ready の中で終わる場合があるため、シーン切替は遅延させる
-	board.get_tree().change_scene_to_file.call_deferred(
-		board.scene_file_path
-	)
+board.get_tree().change_scene_to_file(board.scene_file_path)
 
 func _tally(finished_winner: Faction) -> void:
 	if finished_winner == null:
