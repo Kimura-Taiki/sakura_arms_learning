@@ -238,18 +238,95 @@ func show_cards(cards: Array[Card]):
 ## 選択肢全般はこれを基盤としているのでログは付けない
 ## 選択肢の削除はしない
 func choice_card(
-	cards: Array[Card], chooser: Faction = null
+	cards: Array[Card], chooser: Faction = null,
+	trial: Callable = Callable()
 ) -> Card:
 	if chooser == null:
 		chooser = cards[0].controller
 	# 勝敗が決していたら選択を省略して巻き戻す
 	if winner != null:
 		return cards[0].root
+	# 貪欲CPUは各選択肢を試し実行して評価が最も高いものを選ぶ
+	if is_greedy(chooser) and not trial_mode \
+			and cards.size() > 1:
+		var best_index := 0
+		var best_score := -1.0
+		for index in range(cards.size()):
+			var score := await _trial_choice(
+				cards[index], chooser, trial
+			)
+			if cpu_batch.greedy_debug:
+				add_log("  貪欲選択 %.3f %s" % [
+					score, cards[index].name(self),
+				])
+			if score > best_score:
+				best_score = score
+				best_index = index
+		return _remap_card(cards[best_index])
 	# CPUの選択はUIを出さずランダムに1枚返す
 	if trial_mode or is_cpu(chooser):
 		return cards[rng.randi_range(0, cards.size() - 1)].root
 	var ret = await options_choice.choice_card(cards)
 	return ret
+
+## 選択肢を試し実行し、評価を返して盤面を復元する
+##
+## trial が渡されればそれを、無ければ既定の帰結
+## （ダメージ・効果は EffectExecute、カードは使用）を実行する。
+func _trial_choice(
+	card: Card, chooser: Faction, trial: Callable
+) -> float:
+	var snapshot := BoardSnapshot.capture(self)
+	var record_was := shot_recorder.enabled
+	shot_recorder.enabled = false
+	trial_mode = true
+	if trial.is_valid():
+		await trial.call(card)
+	else:
+		await _default_consequence(card)
+	var score := evaluate(chooser)
+	snapshot.restore(self)
+	winner = null
+	trial_mode = false
+	shot_recorder.enabled = record_was
+	return score
+
+## 選択肢の既定の帰結。呼び出し側の実行内容と揃える
+func _default_consequence(card: Card) -> void:
+	match card.actual(self):
+		Ability.Actual.Card:
+			await PlayCard.new().play(
+				card.root, card, self, null
+			)
+		_:
+			await EffectExecute.new().execute(card, self)
+
+## 試し実行の復元で作り直された盤面から、同じカードを探して返す
+##
+## 手札・切札の実物は復元で別個体になるため、
+## テクスチャとゾーンで対応付ける。見つからなければ複製を返す。
+func _remap_card(card: Card) -> Card:
+	var root := card.root
+	for zone in [
+		Faction.FCZ.AllyHand, Faction.FCZ.AllyUltimate,
+		Faction.FCZ.AllyEnchant, Faction.FCZ.AllyPlayed,
+		Faction.FCZ.AllyDiscard, Faction.FCZ.AllyLibrary,
+	]:
+		for candidate in root.controller.get_cards(zone):
+			if candidate.texture == root.texture:
+				return candidate
+	var copy := card.copy()
+	copy.root = copy
+	return copy
+
+## その陣営から見た現在の勝率評価
+func evaluate(faction: Faction) -> float:
+	if winner == faction:
+		return 1.0
+	if winner != null:
+		return 0.0
+	var input := BoardVector.new(faction).to_array()
+	return eval_network.predict(input)
 
 ## テクスチャー文字列群から効果選択肢群を作って一つを実行する命令
 func effect_by_textures(
