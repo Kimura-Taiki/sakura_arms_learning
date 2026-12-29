@@ -88,6 +88,13 @@ var rng: RandomNumberGenerator:
 func is_cpu(faction: Faction) -> bool:
 	return cpu_batch.is_cpu(faction)
 
+## その陣営を貪欲CPUが操作するか
+func is_greedy(faction: Faction) -> bool:
+	return cpu_batch.is_greedy(faction)
+
+## 貪欲CPUの試し実行中か。選択は全てランダムに即答する
+var trial_mode: bool = false
+
 func _ready() -> void:
 	action_select = ActionSelect.new()
 	action_select.init_action_select(self)
@@ -239,7 +246,7 @@ func choice_card(
 	if winner != null:
 		return cards[0].root
 	# CPUの選択はUIを出さずランダムに1枚返す
-	if is_cpu(chooser):
+	if trial_mode or is_cpu(chooser):
 		return cards[rng.randi_range(0, cards.size() - 1)].root
 	var ret = await options_choice.choice_card(cards)
 	return ret

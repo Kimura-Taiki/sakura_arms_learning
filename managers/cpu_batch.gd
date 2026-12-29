@@ -10,6 +10,8 @@ extends RefCounted
 var board: Board
 ## CPUが操作する陣営。人間同士なら空
 var cpu_factions: Array[Faction] = []
+## 貪欲CPU（評価器で手を選ぶ）が操作する陣営
+var greedy_factions: Array[Faction] = []
 ## CPUの乱数。--seed=数値 で固定できる
 var rng := RandomNumberGenerator.new()
 
@@ -35,6 +37,21 @@ func init_batch(new_board: Board) -> bool:
 			cpu_factions = [board.blue]
 		elif arg == "--cpu-red":
 			cpu_factions = [board.red]
+		elif arg == "--greedy-blue":
+			cpu_factions = [board.blue]
+			greedy_factions = [board.blue]
+		elif arg == "--greedy-red":
+			cpu_factions = [board.red]
+			greedy_factions = [board.red]
+		elif arg == "--greedy-vs-greedy":
+			cpu_factions = [board.blue, board.red]
+			greedy_factions = [board.blue, board.red]
+		elif arg == "--greedy-vs-random":
+			cpu_factions = [board.blue, board.red]
+			greedy_factions = [board.blue]
+		elif arg == "--random-vs-greedy":
+			cpu_factions = [board.blue, board.red]
+			greedy_factions = [board.red]
 		elif arg.begins_with("--seed="):
 			batch_base_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--games="):
@@ -57,6 +74,10 @@ func init_batch(new_board: Board) -> bool:
 ## その陣営をCPUが操作するか
 func is_cpu(faction: Faction) -> bool:
 	return faction in cpu_factions
+
+## その陣営を貪欲CPUが操作するか
+func is_greedy(faction: Faction) -> bool:
+	return faction in greedy_factions
 
 ## 決闘終了時に DuelManager から呼ばれる
 ##

@@ -105,7 +105,9 @@ func _from_pre_turn():
 
 func _from_in_main_phase():
 	board.free_view_mode()
-	if board.is_cpu(tp):
+	if board.is_greedy(tp):
+		await _greedy_main_phase()
+	elif board.is_cpu(tp):
 		await _cpu_main_phase()
 	else:
 		await board.main_phase_end
@@ -149,3 +151,69 @@ func _cpu_main_phase():
 			tp, chosen["cost"], chosen["action"]
 		)
 	board.add_log(tp.fc_name + "は行動回数の上限でターンを終了する")
+
+## 貪欲CPUのメインフェイズ
+##
+## 合法行動を1つずつ試し実行して盤面を復元し、
+## 評価ネットワークの勝率が最も高い行動を選ぶ。
+## どの行動も現在の評価を上回らなければターンを終了する。
+## 対応・ダメージ等の選択はランダムのまま（試し実行中も含む）。
+func _greedy_main_phase():
+	for i in range(30):
+		if board.winner != null:
+			return
+		var actions := board.action_select.enumerate_actions(tp)
+		if actions.is_empty():
+			return
+		var count := actions.size()
+		for a in actions:
+			a["action"].queue_free()
+		var best_index := -1
+		var best_score := _evaluate(tp)
+		for index in range(count):
+			var score := await _trial_action(index)
+			if score > best_score + 0.001:
+				best_score = score
+				best_index = index
+		if best_index < 0:
+			board.add_log(tp.fc_name + "はターンを終了する")
+			return
+		var fresh := board.action_select.enumerate_actions(tp)
+		var chosen: Dictionary = fresh[best_index]
+		for a in fresh:
+			if a != chosen:
+				a["action"].queue_free()
+		await board.action_select.execute_action(
+			tp, chosen["cost"], chosen["action"]
+		)
+	board.add_log(tp.fc_name + "は行動回数の上限でターンを終了する")
+
+## index番目の合法行動を試し実行し、評価を返して盤面を復元する
+func _trial_action(index: int) -> float:
+	var snapshot := BoardSnapshot.capture(board)
+	var record_was := board.shot_recorder.enabled
+	board.shot_recorder.enabled = false
+	board.trial_mode = true
+	var actions := board.action_select.enumerate_actions(tp)
+	var chosen: Dictionary = actions[index]
+	for a in actions:
+		if a != chosen:
+			a["action"].queue_free()
+	await board.action_select.execute_action(
+		tp, chosen["cost"], chosen["action"]
+	)
+	var score := _evaluate(tp)
+	snapshot.restore(board)
+	board.winner = null
+	board.trial_mode = false
+	board.shot_recorder.enabled = record_was
+	return score
+
+## その陣営から見た現在の勝率評価
+func _evaluate(faction: Faction) -> float:
+	if board.winner == faction:
+		return 1.0
+	if board.winner != null:
+		return 0.0
+	var input := BoardVector.new(faction).to_array()
+	return board.eval_network.predict(input)

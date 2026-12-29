@@ -12,7 +12,7 @@ func pay_charge(card: Card):
 	var enchant: Enchant = card.ability
 	var root: Card = card.root
 	# CPUはダスト優先で自動配分する
-	if board.is_cpu(card.controller):
+	if board.trial_mode or board.is_cpu(card.controller):
 		var charge := enchant.charge(card, board)
 		var shadow := mini(board.shadow.sakura, charge)
 		var aura := mini(
