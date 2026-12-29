@@ -60,19 +60,82 @@ static func read_winner_is_blue(
 	dir_path: String,
 	default_winner_is_blue: bool
 ) -> bool:
+	match try_read_winner(dir_path):
+		1:
+			return true
+		-1:
+			return false
+		_:
+			return default_winner_is_blue
+
+
+## result.jsonから勝者を読む。青勝ち1、赤勝ち-1、読めなければ0
+static func try_read_winner(dir_path: String) -> int:
 	var path := dir_path.path_join("result.json")
 	if not FileAccess.file_exists(path):
-		return default_winner_is_blue
+		return 0
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		return default_winner_is_blue
+		return 0
 	var json := JSON.new()
 	var error := json.parse(file.get_as_text())
 	file.close()
 	if error != OK or not json.data is Dictionary:
 		push_error("result.jsonの形式が不正です: " + path)
-		return default_winner_is_blue
-	return str(json.data.get("winner", "")) != "red"
+		return 0
+	match str(json.data.get("winner", "")):
+		"blue":
+			return 1
+		"red":
+			return -1
+		_:
+			push_error("result.jsonのwinnerが不正です: " + path)
+			return 0
+
+
+## shots直下と、その下の対局フォルダ（game_*）全部からサンプルを集める
+##
+## 対局フォルダは result.json が無いと勝敗不明なので、警告して除外する。
+## shots直下の盤面は旧形式として、result.jsonが無ければ既定の勝者で扱う。
+static func collect_all_samples(
+	board: Board,
+	root_dir: String,
+	default_winner_is_blue: bool
+) -> Array[Dictionary]:
+	var samples: Array[Dictionary] = []
+
+	var root_winner := read_winner_is_blue(
+		root_dir, default_winner_is_blue
+	)
+	samples.append_array(
+		collect_samples(board, root_dir, root_winner)
+	)
+
+	var dir := DirAccess.open(root_dir)
+	if dir == null:
+		return samples
+	var sub_dirs: Array[String] = []
+	for sub_dir in dir.get_directories():
+		sub_dirs.append(sub_dir)
+	sub_dirs.sort()
+
+	for sub_dir in sub_dirs:
+		var game_dir := root_dir.path_join(sub_dir)
+		match try_read_winner(game_dir):
+			1:
+				samples.append_array(
+					collect_samples(board, game_dir, true)
+				)
+			-1:
+				samples.append_array(
+					collect_samples(board, game_dir, false)
+				)
+			_:
+				push_warning(
+					"result.jsonが無い対局フォルダを除外: " + game_dir
+				)
+
+	return samples
 
 
 ## サンプル全体の平均損失（交差エントロピー）
@@ -107,8 +170,7 @@ static func train(
 	learning_rate: float = 0.02,
 	seed_value: int = 1
 ) -> Dictionary:
-	winner_is_blue = read_winner_is_blue(dir_path, winner_is_blue)
-	var samples := collect_samples(board, dir_path, winner_is_blue)
+	var samples := collect_all_samples(board, dir_path, winner_is_blue)
 	if samples.is_empty():
 		push_error("学習サンプルがありません: " + dir_path)
 		return {"samples": 0}

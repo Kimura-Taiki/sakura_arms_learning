@@ -11,6 +11,8 @@ func duel(
 	quick: bool = false
 ):
 	board = new_board
+	# 盤面記録フォルダを今回の対局用に切り替える
+	board.reset_shots_dir()
 	_init_by_db(blue_db, red_db, quick)
 	await _duel_loop()
 
@@ -71,6 +73,7 @@ func _from_mulligan():
 
 func _from_pre_turn():
 	# ターン開始時の盤面をプレイ回数0として記録する
+	# ターン開始ログを書く前に保存しないと、読み込み時にログが重複する
 	board.action_count = 0
 	board.save_snapshot_shot()
 	board.add_log(" ---------------- ")

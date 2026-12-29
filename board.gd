@@ -312,17 +312,65 @@ func _eval_text(label: String, faction: Faction) -> String:
 
 var board_snapshot: BoardSnapshot
 
+## 今回の対局の盤面記録フォルダ。対局ごとに時刻で分ける
+var shots_dir: String = ""
+
+
+## 盤面記録フォルダを未決定に戻す。対局開始時に呼ぶ
+func reset_shots_dir() -> void:
+	shots_dir = ""
+
+
+## 今回の対局の盤面記録フォルダを返す
+##
+## res://shots/game_{年月日}_{時分秒} 形式。同じ秒に始まった対局や
+## 既存フォルダと重なったら末尾に連番を付けて重複を避ける。
+func current_shots_dir() -> String:
+	if shots_dir != "":
+		return shots_dir
+	var now := Time.get_datetime_dict_from_system()
+	var base := "res://shots/game_%04d%02d%02d_%02d%02d%02d" % [
+		now["year"], now["month"], now["day"],
+		now["hour"], now["minute"], now["second"],
+	]
+	shots_dir = base
+	var suffix := 2
+	while DirAccess.dir_exists_absolute(shots_dir):
+		shots_dir = base + "_" + str(suffix)
+		suffix += 1
+	return shots_dir
+
+
 ## 逆伝播用の手作業プレイ記録として現在の盤面を保存する
 ##
-## 保存先は res://shots/ss_{ターン数}_{プレイ回数}.json
+## 保存先は res://shots/game_{時刻}/ss_{ターン数}_{プレイ回数}.json
 ## ターン開始時はプレイ回数0、ActionSelect による行動を
 ## 終える度にプレイ回数を増やしてから呼ぶ想定
 func save_snapshot_shot() -> void:
-	var path := "res://shots/ss_%02d_%02d.json" % [
-		turn_count, action_count
-	]
+	var path := current_shots_dir().path_join(
+		"ss_%02d_%02d.json" % [turn_count, action_count]
+	)
 	BoardSnapshot.capture(self).save_to_file(path)
 	add_log("盤面を保存: " + path.get_file())
+
+
+## 勝敗が決したら盤面記録フォルダへ result.json を書く
+##
+## 学習時に教師ラベルとして読む。既に書かれていたら上書きしない。
+func save_result(winner: Faction) -> void:
+	var dir := current_shots_dir()
+	var path := dir.path_join("result.json")
+	if FileAccess.file_exists(path):
+		return
+	if not DirAccess.dir_exists_absolute(dir):
+		DirAccess.make_dir_recursive_absolute(dir)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	assert(file != null, "result.jsonを開けません")
+	file.store_string(JSON.stringify({
+		"winner": "blue" if winner == blue else "red",
+	}))
+	file.close()
+	add_log("勝敗を保存: " + winner.fc_name + "の勝ち")
 
 ## ボタンを押していろんなトリガーや命令の挙動を確認
 func _on_first_button_pressed() -> void:
