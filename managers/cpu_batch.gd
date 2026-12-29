@@ -1,0 +1,91 @@
+## CPU対局の設定と連戦の進行を担当する
+##
+## 起動引数で切り替える。例:
+##   -- --cpu-vs-cpu --seed=42 --games=100
+##   -- --cpu-red --record
+## 連戦は対局終了ごとにシーンを読み直して次の対局を始める。
+class_name CpuBatch
+extends RefCounted
+
+var board: Board
+## CPUが操作する陣営。人間同士なら空
+var cpu_factions: Array[Faction] = []
+## CPUの乱数。--seed=数値 で固定できる
+var rng := RandomNumberGenerator.new()
+
+## 連戦の状態。シーンを読み直しても残るよう static にする
+static var batch_remaining: int = 0
+static var batch_index: int = 0
+static var batch_base_seed: int = -1
+static var batch_wins := {"blue": 0, "red": 0, "draw": 0}
+
+## 起動引数を解釈してCPU設定を決める
+##
+## 盤面記録を行うかどうかを返す。
+func init_batch(new_board: Board) -> bool:
+	board = new_board
+	rng.randomize()
+	var games := 1
+	var record := true
+	var record_arg := false
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--cpu-vs-cpu":
+			cpu_factions = [board.blue, board.red]
+		elif arg == "--cpu-blue":
+			cpu_factions = [board.blue]
+		elif arg == "--cpu-red":
+			cpu_factions = [board.red]
+		elif arg.begins_with("--seed="):
+			batch_base_seed = int(arg.trim_prefix("--seed="))
+		elif arg.begins_with("--games="):
+			games = maxi(1, int(arg.trim_prefix("--games=")))
+		elif arg == "--record":
+			record_arg = true
+		elif arg == "--no-record":
+			record = false
+	if batch_index == 0 and batch_remaining == 0:
+		batch_remaining = games
+	if games > 1 and not record_arg:
+		record = false
+	if batch_base_seed >= 0:
+		rng.seed = batch_base_seed + batch_index
+	# CPU同士では描画待ちで遅くならないようフレーム上限を外す
+	if cpu_factions.size() == 2:
+		Engine.max_fps = 0
+	return record
+
+## その陣営をCPUが操作するか
+func is_cpu(faction: Faction) -> bool:
+	return faction in cpu_factions
+
+## 決闘終了時に DuelManager から呼ばれる
+##
+## 連戦中なら勝敗を集計してシーンを読み直し、次の対局を始める。
+func on_duel_finished(finished_winner: Faction) -> void:
+	if batch_remaining <= 1:
+		if batch_index > 0:
+			_tally(finished_winner)
+			var summary := "連戦終了: 青%d勝 赤%d勝 引き分け%d" % [
+				batch_wins["blue"], batch_wins["red"],
+				batch_wins["draw"],
+			]
+			board.add_log(summary)
+			print(summary)
+			board.get_tree().quit()
+		return
+	_tally(finished_winner)
+	batch_remaining -= 1
+	batch_index += 1
+	print("第%d戦終了（残り%d戦）: 青%d勝 赤%d勝 引き分け%d" % [
+		batch_index, batch_remaining,
+		batch_wins["blue"], batch_wins["red"], batch_wins["draw"],
+	])
+	board.get_tree().change_scene_to_file(board.scene_file_path)
+
+func _tally(finished_winner: Faction) -> void:
+	if finished_winner == null:
+		batch_wins["draw"] += 1
+	elif finished_winner == board.blue:
+		batch_wins["blue"] += 1
+	else:
+		batch_wins["red"] += 1
