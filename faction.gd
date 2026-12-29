@@ -271,6 +271,12 @@ func move_sakura(
 		"へ桜花結晶が" + str(shift) + "枚移動"
 	)
 	
+	# 勝敗が決していたら、assertで止まる前にresult.jsonへ記録する
+	if life.sakura <= 0:
+		board.save_result(opposite)
+	elif opposite.life.sakura <= 0:
+		board.save_result(self)
+
 	assert(life.sakura > 0, fc_name+"の負け")
 	assert(opposite.life.sakura > 0, opposite.fc_name+"の負け")
 
