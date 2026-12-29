@@ -75,6 +75,8 @@ var winner: Faction = null
 var cpu_batch: CpuBatch
 ## 盤面記録の担当
 var shot_recorder: ShotRecorder
+## CPUのメインフェイズの担当
+var cpu_main_phase: CpuMainPhase
 ## CPUが操作する陣営。人間同士なら空
 var cpu_factions: Array[Faction]:
 	get:
@@ -110,6 +112,8 @@ func _ready() -> void:
 	turn_player = $Blue
 	shot_recorder = ShotRecorder.new()
 	shot_recorder.init_recorder(self)
+	cpu_main_phase = CpuMainPhase.new()
+	cpu_main_phase.init_cpu_main_phase(self)
 	cpu_batch = CpuBatch.new()
 	shot_recorder.enabled = cpu_batch.init_batch(self)
 	$Blue.init_board(self, $Red, Faction.FactionColor.Blue)
