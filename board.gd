@@ -461,8 +461,8 @@ func save_snapshot_shot() -> void:
 	shot_recorder.save_snapshot_shot()
 
 ## 勝敗をresult.jsonへ書く（ShotRecorderへ委譲）
-func save_result(winner: Faction) -> void:
-	shot_recorder.save_result(winner)
+func save_result(winner_faction: Faction) -> void:
+	shot_recorder.save_result(winner_faction)
 
 func _on_first_button_pressed() -> void:
 	#print("生存カード数:"+str(Card.get_instance_count()))
