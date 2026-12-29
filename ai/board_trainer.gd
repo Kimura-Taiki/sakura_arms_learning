@@ -14,7 +14,7 @@ extends RefCounted
 ## 盤面を順に復元してベクトル化するため、Boardの状態を一時的に書き換える。
 ## 終わったら元の盤面へ戻すが、選択待ちのUIまでは復元できないので、
 ## 対局の開始前か終了後に呼ぶ想定。
-static func collect_samples(
+static func _collect_samples(
 	board: Board,
 	dir_path: String,
 	winner_is_blue: bool
@@ -56,11 +56,11 @@ static func collect_samples(
 
 
 ## result.jsonがあれば勝者を読む。無ければ既定値を返す
-static func read_winner_is_blue(
+static func _read_winner_is_blue(
 	dir_path: String,
 	default_winner_is_blue: bool
 ) -> bool:
-	match try_read_winner(dir_path):
+	match _try_read_winner(dir_path):
 		1:
 			return true
 		-1:
@@ -70,7 +70,7 @@ static func read_winner_is_blue(
 
 
 ## result.jsonから勝者を読む。青勝ち1、赤勝ち-1、読めなければ0
-static func try_read_winner(dir_path: String) -> int:
+static func _try_read_winner(dir_path: String) -> int:
 	var path := dir_path.path_join("result.json")
 	if not FileAccess.file_exists(path):
 		return 0
@@ -97,18 +97,18 @@ static func try_read_winner(dir_path: String) -> int:
 ##
 ## 対局フォルダは result.json が無いと勝敗不明なので、警告して除外する。
 ## shots直下の盤面は旧形式として、result.jsonが無ければ既定の勝者で扱う。
-static func collect_all_samples(
+static func _collect_all_samples(
 	board: Board,
 	root_dir: String,
 	default_winner_is_blue: bool
 ) -> Array[Dictionary]:
 	var samples: Array[Dictionary] = []
 
-	var root_winner := read_winner_is_blue(
+	var root_winner := _read_winner_is_blue(
 		root_dir, default_winner_is_blue
 	)
 	samples.append_array(
-		collect_samples(board, root_dir, root_winner)
+		_collect_samples(board, root_dir, root_winner)
 	)
 
 	var dir := DirAccess.open(root_dir)
@@ -121,14 +121,14 @@ static func collect_all_samples(
 
 	for sub_dir in sub_dirs:
 		var game_dir := root_dir.path_join(sub_dir)
-		match try_read_winner(game_dir):
+		match _try_read_winner(game_dir):
 			1:
 				samples.append_array(
-					collect_samples(board, game_dir, true)
+					_collect_samples(board, game_dir, true)
 				)
 			-1:
 				samples.append_array(
-					collect_samples(board, game_dir, false)
+					_collect_samples(board, game_dir, false)
 				)
 			_:
 				push_warning(
@@ -139,7 +139,7 @@ static func collect_all_samples(
 
 
 ## サンプル全体の平均損失（交差エントロピー）
-static func mean_loss(
+static func _mean_loss(
 	network: NetworkParameters,
 	samples: Array[Dictionary]
 ) -> float:
@@ -170,12 +170,12 @@ static func train(
 	learning_rate: float = 0.02,
 	seed_value: int = 1
 ) -> Dictionary:
-	var samples := collect_all_samples(board, dir_path, winner_is_blue)
+	var samples := _collect_all_samples(board, dir_path, winner_is_blue)
 	if samples.is_empty():
 		push_error("学習サンプルがありません: " + dir_path)
 		return {"samples": 0}
 
-	var initial_loss := mean_loss(network, samples)
+	var initial_loss := _mean_loss(network, samples)
 	print(
 		"学習開始: ", samples.size(), "サンプル, 初期損失 ",
 		snappedf(initial_loss, 0.0001)
@@ -204,10 +204,10 @@ static func train(
 		if epochs <= 20 or (epoch + 1) % 10 == 0 or epoch == epochs - 1:
 			print(
 				"  epoch ", epoch + 1, "/", epochs,
-				" 損失 ", snappedf(mean_loss(network, samples), 0.0001)
+				" 損失 ", snappedf(_mean_loss(network, samples), 0.0001)
 			)
 
-	var final_loss := mean_loss(network, samples)
+	var final_loss := _mean_loss(network, samples)
 	print("学習終了: 最終損失 ", snappedf(final_loss, 0.0001))
 	return {
 		"samples": samples.size(),
