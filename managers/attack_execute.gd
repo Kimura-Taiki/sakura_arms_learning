@@ -38,7 +38,19 @@ func execute(
 		return
 	var cards = first_damages+_get_reaction_choices()
 	var choiced_card: Card = await board.choice_card(
-		cards, card.controller.opposite
+		cards, card.controller.opposite,
+		func(c: Card):
+			if c.actual(board) == Ability.Actual.Damage:
+				await _receive_damage(c)
+			else:
+				await PlayCard.new().play(
+					c.root, c, board, card
+				)
+				# 対応後の攻撃継続は近似: 打ち消されなければ
+				# 元のダメージを受けるものとして評価する
+				if not c.cancelable(board, card) \
+						and not first_damages.is_empty():
+					await _receive_damage(first_damages[0])
 	)
 	_add_react_log(choiced_card, cards)
 	if choiced_card.actual(board) == Ability.Actual.Damage:
@@ -72,7 +84,8 @@ func execute(
 		_destroy_options()
 		return
 	choiced_card = await board.choice_card(
-		second_damages, card.controller.opposite
+		second_damages, card.controller.opposite,
+		func(c: Card): await _receive_damage(c)
 	)
 	_add_react_log(choiced_card, second_damages)
 	if choiced_card.actual(board) != Ability.Actual.Damage:

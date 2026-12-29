@@ -24,7 +24,8 @@ func _resolve_end_phase_triggers():
 func _discard_up_to_the_limit():
 	while tp.hand.get_cards().size() > 2:
 		var choiced_card = await board.choice_card(
-			tp.hand.get_cards(), tp
+			tp.hand.get_cards(), tp,
+			func(c: Card): tp.add_discard(c.root)
 		)
 		tp.add_discard(choiced_card)
 		tp.hand_arrange_cards()

@@ -12,6 +12,8 @@ var board: Board
 var cpu_factions: Array[Faction] = []
 ## 貪欲CPU（評価器で手を選ぶ）が操作する陣営
 var greedy_factions: Array[Faction] = []
+## 貪欲CPUの候補評価をログに出すか（--greedy-debug）
+var greedy_debug: bool = false
 ## CPUの乱数。--seed=数値 で固定できる
 var rng := RandomNumberGenerator.new()
 
@@ -56,6 +58,8 @@ func init_batch(new_board: Board) -> bool:
 			batch_base_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--games="):
 			games = maxi(1, int(arg.trim_prefix("--games=")))
+		elif arg == "--greedy-debug":
+			greedy_debug = true
 		elif arg == "--record":
 			record_arg = true
 		elif arg == "--no-record":

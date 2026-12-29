@@ -166,12 +166,20 @@ func _greedy_main_phase():
 		if actions.is_empty():
 			return
 		var count := actions.size()
+		var labels: Array[String] = []
 		for a in actions:
+			labels.append(_action_label(a))
 			a["action"].queue_free()
 		var best_index := -1
-		var best_score := _evaluate(tp)
+		var best_score := board.evaluate(tp)
+		if board.cpu_batch.greedy_debug:
+			board.add_log("貪欲候補（現在 %.3f）:" % best_score)
 		for index in range(count):
 			var score := await _trial_action(index)
+			if board.cpu_batch.greedy_debug:
+				board.add_log(
+					"  %.3f %s" % [score, labels[index]]
+				)
 			if score > best_score + 0.001:
 				best_score = score
 				best_index = index
@@ -202,18 +210,17 @@ func _trial_action(index: int) -> float:
 	await board.action_select.execute_action(
 		tp, chosen["cost"], chosen["action"]
 	)
-	var score := _evaluate(tp)
+	var score := board.evaluate(tp)
 	snapshot.restore(board)
 	board.winner = null
 	board.trial_mode = false
 	board.shot_recorder.enabled = record_was
 	return score
 
-## その陣営から見た現在の勝率評価
-func _evaluate(faction: Faction) -> float:
-	if board.winner == faction:
-		return 1.0
-	if board.winner != null:
-		return 0.0
-	var input := BoardVector.new(faction).to_array()
-	return board.eval_network.predict(input)
+
+## 行動候補の表示名（コスト→使用法）
+func _action_label(action: Dictionary) -> String:
+	var cost: Card = action["cost"]
+	var cost_name := "集中力" if cost == null \
+		else cost.name(board)
+	return cost_name + "→" + action["action"].name(board)
