@@ -2,7 +2,7 @@
 ##
 ## 担当の切り分け:
 ## - 盤面記録（shots保存・result.json）: managers/shot_recorder.gd
-## - CPU設定・連戦: managers/cpu_batch.gd
+## - CPU設定・連戦: ai/cpu_batch.gd
 ## - 行動選択: managers/action_select.gd
 ## - 決闘の進行: managers/duel_manager.gd
 ## - 学習: ai/board_trainer.gd
