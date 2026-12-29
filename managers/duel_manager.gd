@@ -69,6 +69,7 @@ func _duel_loop():
 		)
 	else:
 		board.add_log("決闘終了：最大ターン数に到達（引き分け扱い）")
+	board.on_duel_finished(board.winner)
 
 func _init_by_db(
 	blue_db: DeckBuild, red_db: DeckBuild, quick: bool
