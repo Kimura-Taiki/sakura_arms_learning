@@ -33,27 +33,28 @@ func init_batch(new_board: Board) -> bool:
 	var record := true
 	var record_arg := false
 	for arg in OS.get_cmdline_user_args():
+		# 陣営指定は上書きではなく追加する。
+		# --greedy-red --cpu-blue のように組み合わせられる
 		if arg == "--cpu-vs-cpu":
-			cpu_factions = [board.blue, board.red]
+			_add_cpu(board.blue)
+			_add_cpu(board.red)
 		elif arg == "--cpu-blue":
-			cpu_factions = [board.blue]
+			_add_cpu(board.blue)
 		elif arg == "--cpu-red":
-			cpu_factions = [board.red]
+			_add_cpu(board.red)
 		elif arg == "--greedy-blue":
-			cpu_factions = [board.blue]
-			greedy_factions = [board.blue]
+			_add_greedy(board.blue)
 		elif arg == "--greedy-red":
-			cpu_factions = [board.red]
-			greedy_factions = [board.red]
+			_add_greedy(board.red)
 		elif arg == "--greedy-vs-greedy":
-			cpu_factions = [board.blue, board.red]
-			greedy_factions = [board.blue, board.red]
+			_add_greedy(board.blue)
+			_add_greedy(board.red)
 		elif arg == "--greedy-vs-random":
-			cpu_factions = [board.blue, board.red]
-			greedy_factions = [board.blue]
+			_add_greedy(board.blue)
+			_add_cpu(board.red)
 		elif arg == "--random-vs-greedy":
-			cpu_factions = [board.blue, board.red]
-			greedy_factions = [board.red]
+			_add_cpu(board.blue)
+			_add_greedy(board.red)
 		elif arg.begins_with("--seed="):
 			batch_base_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--games="):
@@ -74,6 +75,17 @@ func init_batch(new_board: Board) -> bool:
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
 	return record
+
+## CPU陣営に追加する（重複は除く）
+func _add_cpu(faction: Faction) -> void:
+	if faction not in cpu_factions:
+		cpu_factions.append(faction)
+
+## 貪欲CPU陣営に追加する。CPU陣営にも入る
+func _add_greedy(faction: Faction) -> void:
+	_add_cpu(faction)
+	if faction not in greedy_factions:
+		greedy_factions.append(faction)
 
 ## その陣営をCPUが操作するか
 func is_cpu(faction: Faction) -> bool:
