@@ -324,13 +324,22 @@ func _remap_card(card: Card) -> Card:
 	return copy
 
 ## その陣営から見た現在の勝率評価
+##
+## 青視点と赤視点の予測を平均して、両陣営の勝率の和が
+## 1になるようにする。片側だけだと過剰適応時に
+## 双方とも高い勝率を出すことがある。
 func evaluate(faction: Faction) -> float:
 	if winner == faction:
 		return 1.0
 	if winner != null:
 		return 0.0
-	var input := BoardVector.new(faction).to_array()
-	return eval_network.predict(input)
+	var own := eval_network.predict(
+		BoardVector.new(faction).to_array()
+	)
+	var other := eval_network.predict(
+		BoardVector.new(faction.opposite).to_array()
+	)
+	return (own + 1.0 - other) / 2.0
 
 ## テクスチャー文字列群から効果選択肢群を作って一つを実行する命令
 func effect_by_textures(
@@ -434,10 +443,11 @@ func update_eval_label() -> void:
 
 ## 一陣営分の評価文字列を「青:80%(500)」の形式で作る
 func _eval_text(label: String, faction: Faction) -> String:
-	var input := BoardVector.new(faction).to_array()
-	var win_rate := eval_network.predict(input)
-	# 評価値は出力層のシグモイド適用前の値Zを拡大したもの
-	var score := roundi(eval_network.layers[-1].Z[0] * EVAL_SCALE*10)
+	var win_rate := clampf(evaluate(faction), 0.001, 0.999)
+	# 評価値は勝率の対数オッズを拡大したもの（80%で500）
+	var score := roundi(
+		log(win_rate / (1.0 - win_rate)) * EVAL_SCALE
+	)
 	return "%s:%d%%(%d)" % [label, roundi(win_rate * 100.0), score]
 
 var board_snapshot: BoardSnapshot
