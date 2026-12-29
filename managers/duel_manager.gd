@@ -154,47 +154,59 @@ func _cpu_main_phase():
 
 ## 貪欲CPUのメインフェイズ
 ##
-## 合法行動を1つずつ試し実行して盤面を復元し、
-## 評価ネットワークの勝率が最も高い行動を選ぶ。
-## どの行動も現在の評価を上回らなければターンを終了する。
-## 対応・ダメージ等の選択はランダムのまま（試し実行中も含む）。
+## _get_chosen が選んだ行動を実行し続ける。
+## 選ぶ行動が無くなったらターンを終了する。
 func _greedy_main_phase():
 	for i in range(30):
 		if board.winner != null:
 			return
-		var actions := board.action_select.enumerate_actions(tp)
-		if actions.is_empty():
-			return
-		var count := actions.size()
-		var labels: Array[String] = []
-		for a in actions:
-			labels.append(_action_label(a))
-			a["action"].queue_free()
-		var best_index := -1
-		var best_score := board.evaluate(tp)
-		if board.cpu_batch.greedy_debug:
-			board.add_log("貪欲候補（現在 %.3f）:" % best_score)
-		for index in range(count):
-			var score := await _trial_action(index)
-			if board.cpu_batch.greedy_debug:
-				board.add_log(
-					"  %.3f %s" % [score, labels[index]]
-				)
-			if score > best_score + 0.001:
-				best_score = score
-				best_index = index
-		if best_index < 0:
+		var chosen = await _get_chosen()
+		if chosen == null:
 			board.add_log(tp.fc_name + "はターンを終了する")
 			return
-		var fresh := board.action_select.enumerate_actions(tp)
-		var chosen: Dictionary = fresh[best_index]
-		for a in fresh:
-			if a != chosen:
-				a["action"].queue_free()
 		await board.action_select.execute_action(
 			tp, chosen["cost"], chosen["action"]
 		)
 	board.add_log(tp.fc_name + "は行動回数の上限でターンを終了する")
+
+## 貪欲CPUが次に実行する行動を選ぶ
+##
+## 合法行動を1つずつ試し実行して盤面を復元し、
+## 評価ネットワークの勝率が最も高い行動の辞書を返す。
+## どの行動も現在の評価を上回らなければ null を返す。
+## 試し実行の中で起きる対応・ダメージ等の選択はランダムに即答する。
+func _get_chosen():
+	var actions := board.action_select.enumerate_actions(tp)
+	if actions.is_empty():
+		return null
+	var count := actions.size()
+	var labels: Array[String] = []
+	for a in actions:
+		labels.append(_action_label(a))
+		a["action"].queue_free()
+	var best_index := -1
+	var best_score := board.evaluate(tp)
+	if board.cpu_batch.greedy_debug:
+		board.add_log("貪欲候補（現在 %.3f）:" % best_score)
+	for index in range(count):
+		var score := await _trial_action(index)
+		if board.cpu_batch.greedy_debug:
+			board.add_log(
+				"  %.3f %s" % [score, labels[index]]
+			)
+		if score > best_score + 0.001:
+			best_score = score
+			best_index = index
+	if best_index < 0:
+		return null
+	# 試し実行の復元で盤面のカードが作り直されているため、
+	# 改めて列挙し直して同じ番号の行動を返す
+	var fresh := board.action_select.enumerate_actions(tp)
+	var chosen: Dictionary = fresh[best_index]
+	for a in fresh:
+		if a != chosen:
+			a["action"].queue_free()
+	return chosen
 
 ## index番目の合法行動を試し実行し、評価を返して盤面を復元する
 func _trial_action(index: int) -> float:
