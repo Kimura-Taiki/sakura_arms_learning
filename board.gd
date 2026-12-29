@@ -1,3 +1,11 @@
+## 決闘盤面の中心。陣営・フェイズ・選択の窓口を持つ
+##
+## 担当の切り分け:
+## - 盤面記録（shots保存・result.json）: managers/shot_recorder.gd
+## - CPU設定・連戦: managers/cpu_batch.gd
+## - 行動選択: managers/action_select.gd
+## - 決闘の進行: managers/duel_manager.gd
+## - 学習: ai/board_trainer.gd
 class_name Board
 extends Control
 
@@ -61,23 +69,24 @@ const EVAL_SCALE: float = 360.67
 var eval_network := NetworkParameters.new()
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
 signal main_phase_end
-## CPUが操作する陣営。人間同士なら空
-var cpu_factions: Array[Faction] = []
 ## 勝敗が決したら勝者の陣営が入る。決闘ループの終了条件
 var winner: Faction = null
-## CPUの乱数。--seed=数値 で固定できる
-var rng := RandomNumberGenerator.new()
-## 盤面記録を行うか。連戦時は既定で切る（高速化のため）
-var record_shots: bool = true
-## 連戦の状態。シーンを読み直しても残るよう static にする
-static var batch_remaining: int = 0
-static var batch_index: int = 0
-static var batch_base_seed: int = -1
-static var batch_wins := {"blue": 0, "red": 0, "draw": 0}
+## CPU設定・連戦の担当
+var cpu_batch: CpuBatch
+## 盤面記録の担当
+var shot_recorder: ShotRecorder
+## CPUが操作する陣営。人間同士なら空
+var cpu_factions: Array[Faction]:
+	get:
+		return cpu_batch.cpu_factions
+## CPUの乱数
+var rng: RandomNumberGenerator:
+	get:
+		return cpu_batch.rng
 
 ## その陣営をCPUが操作するか
 func is_cpu(faction: Faction) -> bool:
-	return faction in cpu_factions
+	return cpu_batch.is_cpu(faction)
 
 func _ready() -> void:
 	action_select = ActionSelect.new()
@@ -92,34 +101,10 @@ func _ready() -> void:
 	resolve_triggers_manager = ResolveTriggers.new()
 	resolve_triggers_manager.init_resolve_triggers(self)
 	turn_player = $Blue
-	# 起動引数でCPU対局にできる。例: -- --cpu-vs-cpu --seed=42
-	rng.randomize()
-	var games := 1
-	var record_arg := false
-	for arg in OS.get_cmdline_user_args():
-		if arg == "--cpu-vs-cpu":
-			cpu_factions = [$Blue, $Red]
-		elif arg == "--cpu-blue":
-			cpu_factions = [$Blue]
-		elif arg == "--cpu-red":
-			cpu_factions = [$Red]
-		elif arg.begins_with("--seed="):
-			batch_base_seed = int(arg.trim_prefix("--seed="))
-		elif arg.begins_with("--games="):
-			games = maxi(1, int(arg.trim_prefix("--games=")))
-		elif arg == "--record":
-			record_arg = true
-		elif arg == "--no-record":
-			record_shots = false
-	if batch_index == 0 and batch_remaining == 0:
-		batch_remaining = games
-	if games > 1 and not record_arg:
-		record_shots = false
-	if batch_base_seed >= 0:
-		rng.seed = batch_base_seed + batch_index
-	# CPU同士では描画待ちで遅くならないようフレーム上限を外す
-	if cpu_factions.size() == 2:
-		Engine.max_fps = 0
+	shot_recorder = ShotRecorder.new()
+	shot_recorder.init_recorder(self)
+	cpu_batch = CpuBatch.new()
+	shot_recorder.enabled = cpu_batch.init_batch(self)
 	$Blue.init_board(self, $Red, Faction.FactionColor.Blue)
 	$Red.init_board(self, $Blue, Faction.FactionColor.Red)
 	$Blue.connect_show_cards(show_cards)
@@ -369,71 +354,18 @@ func _eval_text(label: String, faction: Faction) -> String:
 
 var board_snapshot: BoardSnapshot
 
-## 今回の対局の盤面記録フォルダ。対局ごとに時刻で分ける
-var shots_dir: String = ""
-
-
-## 盤面記録フォルダを未決定に戻す。対局開始時に呼ぶ
+## 盤面記録フォルダを未決定に戻す（ShotRecorderへ委譲）
 func reset_shots_dir() -> void:
-	shots_dir = ""
+	shot_recorder.reset_shots_dir()
 
-
-## 今回の対局の盤面記録フォルダを返す
-##
-## res://shots/game_{年月日}_{時分秒} 形式。同じ秒に始まった対局や
-## 既存フォルダと重なったら末尾に連番を付けて重複を避ける。
-func current_shots_dir() -> String:
-	if shots_dir != "":
-		return shots_dir
-	var now := Time.get_datetime_dict_from_system()
-	var base := "res://shots/game_%04d%02d%02d_%02d%02d%02d" % [
-		now["year"], now["month"], now["day"],
-		now["hour"], now["minute"], now["second"],
-	]
-	shots_dir = base
-	var suffix := 2
-	while DirAccess.dir_exists_absolute(shots_dir):
-		shots_dir = base + "_" + str(suffix)
-		suffix += 1
-	return shots_dir
-
-
-## 逆伝播用の手作業プレイ記録として現在の盤面を保存する
-##
-## 保存先は res://shots/game_{時刻}/ss_{ターン数}_{プレイ回数}.json
-## ターン開始時はプレイ回数0、ActionSelect による行動を
-## 終える度にプレイ回数を増やしてから呼ぶ想定
+## 現在の盤面を記録する（ShotRecorderへ委譲）
 func save_snapshot_shot() -> void:
-	if not record_shots:
-		return
-	var path := current_shots_dir().path_join(
-		"ss_%02d_%02d.json" % [turn_count, action_count]
-	)
-	BoardSnapshot.capture(self).save_to_file(path)
-	add_log("盤面を保存: " + path.get_file())
+	shot_recorder.save_snapshot_shot()
 
-
-## 勝敗が決したら盤面記録フォルダへ result.json を書く
-##
-## 学習時に教師ラベルとして読む。既に書かれていたら上書きしない。
+## 勝敗をresult.jsonへ書く（ShotRecorderへ委譲）
 func save_result(winner: Faction) -> void:
-	if not record_shots:
-		return
-	var dir := current_shots_dir()
-	var path := dir.path_join("result.json")
-	if FileAccess.file_exists(path):
-		return
-	if not DirAccess.dir_exists_absolute(dir):
-		DirAccess.make_dir_recursive_absolute(dir)
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	assert(file != null, "result.jsonを開けません")
-	file.store_string(JSON.stringify({
-		"winner": "blue" if winner == blue else "red",
-	}))
-	file.close()
-	add_log("勝敗を保存: " + winner.fc_name + "の勝ち")
+	shot_recorder.save_result(winner)
 
-## ボタンを押していろんなトリガーや命令の挙動を確認
 func _on_first_button_pressed() -> void:
 	#print("生存カード数:"+str(Card.get_instance_count()))
 	#board_snapshot = BoardSnapshot.capture(self)
@@ -478,36 +410,6 @@ func _on_second_button_pressed() -> void:
 	board_snapshot.restore(self)
 
 
-## 決闘終了時に DuelManager から呼ばれる
-##
-## 連戦中なら勝敗を集計してシーンを読み直し、次の対局を始める。
+## 決闘終了時に DuelManager から呼ばれる（CpuBatchへ委譲）
 func on_duel_finished(finished_winner: Faction) -> void:
-	if batch_remaining <= 1:
-		if batch_index > 0:
-			_tally(finished_winner)
-			add_log("連戦終了: 青%d勝 赤%d勝 引き分け%d" % [
-				batch_wins["blue"], batch_wins["red"],
-				batch_wins["draw"],
-			])
-			print("連戦終了: 青%d勝 赤%d勝 引き分け%d" % [
-				batch_wins["blue"], batch_wins["red"],
-				batch_wins["draw"],
-			])
-			get_tree().quit()
-		return
-	_tally(finished_winner)
-	batch_remaining -= 1
-	batch_index += 1
-	print("第%d戦終了（残り%d戦）: 青%d勝 赤%d勝 引き分け%d" % [
-		batch_index, batch_remaining,
-		batch_wins["blue"], batch_wins["red"], batch_wins["draw"],
-	])
-	get_tree().change_scene_to_file(scene_file_path)
-
-func _tally(finished_winner: Faction) -> void:
-	if finished_winner == null:
-		batch_wins["draw"] += 1
-	elif finished_winner == blue:
-		batch_wins["blue"] += 1
-	else:
-		batch_wins["red"] += 1
+	cpu_batch.on_duel_finished(finished_winner)
