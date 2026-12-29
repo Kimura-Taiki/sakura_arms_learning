@@ -61,6 +61,16 @@ const EVAL_SCALE: float = 360.67
 var eval_network := NetworkParameters.new()
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
 signal main_phase_end
+## CPUが操作する陣営。人間同士なら空
+var cpu_factions: Array[Faction] = []
+## 勝敗が決したら勝者の陣営が入る。決闘ループの終了条件
+var winner: Faction = null
+## CPUの乱数。--seed=数値 で固定できる
+var rng := RandomNumberGenerator.new()
+
+## その陣営をCPUが操作するか
+func is_cpu(faction: Faction) -> bool:
+	return faction in cpu_factions
 
 func _ready() -> void:
 	action_select = ActionSelect.new()
@@ -75,6 +85,17 @@ func _ready() -> void:
 	resolve_triggers_manager = ResolveTriggers.new()
 	resolve_triggers_manager.init_resolve_triggers(self)
 	turn_player = $Blue
+	# 起動引数でCPU対局にできる。例: -- --cpu-vs-cpu --seed=42
+	rng.randomize()
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--cpu-vs-cpu":
+			cpu_factions = [$Blue, $Red]
+		elif arg == "--cpu-blue":
+			cpu_factions = [$Blue]
+		elif arg == "--cpu-red":
+			cpu_factions = [$Red]
+		elif arg.begins_with("--seed="):
+			rng.seed = int(arg.trim_prefix("--seed="))
 	$Blue.init_board(self, $Red, Faction.FactionColor.Blue)
 	$Red.init_board(self, $Blue, Faction.FactionColor.Red)
 	$Blue.connect_show_cards(show_cards)
@@ -200,8 +221,17 @@ func show_cards(cards: Array[Card]):
 ##
 ## 選択肢全般はこれを基盤としているのでログは付けない
 ## 選択肢の削除はしない
-func choice_card(cards: Array[Card]) -> Card:
-	#var ret = await choice.choice_card(cards)
+func choice_card(
+	cards: Array[Card], chooser: Faction = null
+) -> Card:
+	if chooser == null:
+		chooser = cards[0].controller
+	# 勝敗が決していたら選択を省略して巻き戻す
+	if winner != null:
+		return cards[0].root
+	# CPUの選択はUIを出さずランダムに1枚返す
+	if is_cpu(chooser):
+		return cards[rng.randi_range(0, cards.size() - 1)].root
 	var ret = await options_choice.choice_card(cards)
 	return ret
 

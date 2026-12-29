@@ -24,6 +24,11 @@ func _mulligan(faction: Faction):
 		"Mulligan 側の size と hand 側の size が違う"
 	)
 	board.add_log(faction.fc_name+"のマリガン")
+	# CPUはマリガンせず全て保つ
+	if board.is_cpu(faction):
+		board.add_log(faction.fc_name+"は手札を全て保った")
+		board.add_log("")
+		return
 	board.mulligan.initialize(hand_cards)
 
 	board.view_source = board.mulligan
@@ -46,8 +51,11 @@ func _mulligan(faction: Faction):
 		await faction.draw()
 	board.add_log("")
 
+## 無限ループ防止の最大ターン数
+const MAX_TURNS := 200
+
 func _duel_loop():
-	while true:
+	while board.winner == null and board.turn_count <= MAX_TURNS:
 		match board.phase:
 			Board.Phase.PreMulligan:
 				await _from_mulligan()
@@ -55,6 +63,12 @@ func _duel_loop():
 				await _from_pre_turn()
 			Board.Phase.InMainPhase:
 				await _from_in_main_phase()
+	if board.winner != null:
+		board.add_log(
+			"決闘終了：" + board.winner.fc_name + "の勝ち"
+		)
+	else:
+		board.add_log("決闘終了：最大ターン数に到達（引き分け扱い）")
 
 func _init_by_db(
 	blue_db: DeckBuild, red_db: DeckBuild, quick: bool
@@ -90,7 +104,12 @@ func _from_pre_turn():
 
 func _from_in_main_phase():
 	board.free_view_mode()
-	await board.main_phase_end
+	if board.is_cpu(tp):
+		await _cpu_main_phase()
+	else:
+		await board.main_phase_end
+	if board.winner != null:
+		return
 	board.other_phase_mode()
 	board.phase = Board.Phase.InEndPhase
 	await EndPhase.new().execute(board)
@@ -102,3 +121,30 @@ func _from_in_main_phase():
 	board.add_log("")
 	board.add_log("")
 	board.phase = Board.Phase.PreTurn
+
+
+## CPUのメインフェイズ。合法行動からランダムに選び続ける
+##
+## ターン終了も選択肢の1つとして同じ確率で引く。
+## 合法行動が無ければそのまま終了する。
+func _cpu_main_phase():
+	for i in range(30):
+		if board.winner != null:
+			return
+		var actions := board.action_select.enumerate_actions(tp)
+		if actions.is_empty():
+			return
+		var pick := board.rng.randi_range(0, actions.size())
+		if pick == actions.size():
+			for a in actions:
+				a["action"].queue_free()
+			board.add_log(tp.fc_name + "はターンを終了する")
+			return
+		var chosen: Dictionary = actions[pick]
+		for a in actions:
+			if a != chosen:
+				a["action"].queue_free()
+		await board.action_select.execute_action(
+			tp, chosen["cost"], chosen["action"]
+		)
+	board.add_log(tp.fc_name + "は行動回数の上限でターンを終了する")

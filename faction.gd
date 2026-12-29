@@ -238,6 +238,9 @@ func move_sakura(
 	from_fsz: FSZ, to_fsz: FSZ, count: int,
 	from_card: Card = null, to_card: Card = null,
 ):
+	# 勝敗が決した後の結晶移動は行わない
+	if board.winner != null:
+		return
 	var from_sakura = (
 		from_card.sakura if from_card != null
 		else fsz_map[from_fsz].sakura
@@ -271,14 +274,16 @@ func move_sakura(
 		"へ桜花結晶が" + str(shift) + "枚移動"
 	)
 	
-	# 勝敗が決していたら、assertで止まる前にresult.jsonへ記録する
+	# 勝敗が決したら勝者を記録し、result.jsonへも書く
+	# 決闘ループは board.winner を見て終了する
 	if life.sakura <= 0:
+		board.winner = opposite
 		board.save_result(opposite)
+		board.add_log(fc_name+"の負け")
 	elif opposite.life.sakura <= 0:
+		board.winner = self
 		board.save_result(self)
-
-	assert(life.sakura > 0, fc_name+"の負け")
-	assert(opposite.life.sakura > 0, opposite.fc_name+"の負け")
+		board.add_log(opposite.fc_name+"の負け")
 
 ## 矢印効果による桜花結晶移動を担う
 ##
@@ -357,8 +362,8 @@ func draw():
 		var stats := AttackStats.new()
 		stats.aura_damage = 1
 		stats.life_damage = 1
-		var damage = await board.options_choice.choice_card(
-			stats.get_damage_choices(self)
+		var damage = await board.choice_card(
+			stats.get_damage_choices(self), self
 		)
 		await EffectExecute.new().execute(damage, board)
 		return
