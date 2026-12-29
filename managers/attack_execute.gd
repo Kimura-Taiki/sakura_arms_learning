@@ -37,7 +37,9 @@ func execute(
 		_destroy_options()
 		return
 	var cards = first_damages+_get_reaction_choices()
-	var choiced_card: Card = await board.choice_card(cards)
+	var choiced_card: Card = await board.choice_card(
+		cards, card.controller.opposite
+	)
 	_add_react_log(choiced_card, cards)
 	if choiced_card.actual(board) == Ability.Actual.Damage:
 		await _receive_damage(choiced_card)
@@ -69,7 +71,9 @@ func execute(
 		board.add_log("ダメージが消滅した為に攻撃失敗")
 		_destroy_options()
 		return
-	choiced_card = await board.choice_card(second_damages)
+	choiced_card = await board.choice_card(
+		second_damages, card.controller.opposite
+	)
 	_add_react_log(choiced_card, second_damages)
 	if choiced_card.actual(board) != Ability.Actual.Damage:
 		assert(false, "Damage 以外がここに来る筈はない")

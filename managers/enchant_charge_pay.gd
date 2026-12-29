@@ -11,6 +11,22 @@ func init_enchant_charge(new_board: Board):
 func pay_charge(card: Card):
 	var enchant: Enchant = card.ability
 	var root: Card = card.root
+	# CPUはダスト優先で自動配分する
+	if board.is_cpu(card.controller):
+		var charge := enchant.charge(card, board)
+		var shadow := mini(board.shadow.sakura, charge)
+		var aura := mini(
+			card.controller.aura.sakura, charge - shadow
+		)
+		root.controller.move_sakura(
+			Faction.FSZ.Shadow, Faction.FSZ.Shadow, shadow,
+			null, root
+		)
+		root.controller.move_sakura(
+			Faction.FSZ.AllyAura, Faction.FSZ.AllyAura, aura,
+			null, root
+		)
+		return
 	payment.setup(
 		board.shadow.sakura,
 		card.controller.aura.sakura,

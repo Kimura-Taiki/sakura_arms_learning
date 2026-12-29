@@ -26,7 +26,7 @@ func choice_by_cards(
 		# root 側のカードが解放されずリークする
 		choiced_card = options[0].root
 	else:
-		choiced_card = await board.choice_card(options)
+		choiced_card = await board.choice_card(options, faction)
 	board.add_log(
 		faction.fc_name+"は以下から【"+
 		choiced_card.name(board)+"】を選択"

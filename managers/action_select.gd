@@ -187,3 +187,31 @@ func basic_action(card: Card):
 	)
 	await card.effect(board)
 	board.add_log("")
+
+## CPU用：その陣営の合法な行動を列挙する
+##
+## 各要素は {"cost": コストのカード（集中力なら null）,
+## "action": 使用法のカード}。action は複製なので、
+## 実行しなかったものは呼び出し側で queue_free すること。
+func enumerate_actions(faction: Faction) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var costs: Array[Card] = []
+	costs.append_array(faction.hand.get_cards())
+	costs.append_array(faction.ultimate.get_cards())
+	costs.append(null)
+	for cost in costs:
+		_set_by_vigor(cost, faction)
+		if ctrl != board.turn_player:
+			continue
+		if not _spendable(cost):
+			continue
+		for action in _available_actions():
+			result.append({"cost": cost, "action": action})
+	return result
+
+## CPU用：列挙した行動を1つ実行する
+func execute_action(
+	faction: Faction, cost: Card, action: Card
+) -> void:
+	_set_by_vigor(cost, faction)
+	await _select_action(action)
