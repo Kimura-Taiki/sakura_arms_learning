@@ -216,16 +216,26 @@ func get_faction(fc: Faction.FactionColor) -> Faction:
 	assert(false, "fcが想定外："+str(fc))
 	return Faction.new()
 
+## ログ操作を行うか。CPU同士の連戦で記録もしない場合は
+## CpuBatch が false にして、ログ操作を全て省略する
+var log_enabled: bool = true
+
 func add_log(row: String):
+	if not log_enabled:
+		return
 	$Log.add(row)
 
 func clear_log():
+	if not log_enabled:
+		return
 	$Log.clear()
 
 func get_all() -> Array[String]:
 	return $Log.get_all()
 
 func set_all(new_rows: Array[String]) -> void:
+	if not log_enabled:
+		return
 	$Log.set_all(new_rows)
 
 func add_nest(card: Card):
