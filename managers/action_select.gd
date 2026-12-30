@@ -197,17 +197,29 @@ func enumerate_actions(faction: Faction) -> Array[Dictionary]:
 	var t0 := Time.get_ticks_usec()
 	var result: Array[Dictionary] = []
 	var costs: Array[Card] = []
+	var t1 := Time.get_ticks_usec()
 	costs.append_array(faction.hand.get_cards())
 	costs.append_array(faction.ultimate.get_cards())
 	costs.append(null)
+	faction.board.profile_add(
+		"内訳 append_array", Time.get_ticks_usec() - t1
+	)
 	for cost in costs:
+		t1 = Time.get_ticks_usec()
 		_set_by_vigor(cost, faction)
+		faction.board.profile_add(
+			"内訳 _set_by_vigor", Time.get_ticks_usec() - t1
+		)
 		if ctrl != board.turn_player:
 			continue
 		if not _spendable(cost):
 			continue
+		t1 = Time.get_ticks_usec()
 		for action in _available_actions():
 			result.append({"cost": cost, "action": action})
+		faction.board.profile_add(
+			"内訳 _available_actions", Time.get_ticks_usec() - t1
+		)
 	faction.board.profile_add(
 		"行動列挙", Time.get_ticks_usec() - t0
 	)
