@@ -32,7 +32,7 @@ project/assembly_name="桜花決闘盤面"
 
 [editor]
 
-run/main_run_args="-- --greedy-blue --greedy-debug --seed=42 --games=1 --record"
+run/main_run_args="-- --greedy-vs-greedy --seed=42 --games=10 --timer --profile"
 
 [input]
 

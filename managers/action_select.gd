@@ -194,6 +194,7 @@ func basic_action(card: Card):
 ## "action": 使用法のカード}。action は複製なので、
 ## 実行しなかったものは呼び出し側で queue_free すること。
 func enumerate_actions(faction: Faction) -> Array[Dictionary]:
+	var t0 := Time.get_ticks_usec()
 	var result: Array[Dictionary] = []
 	var costs: Array[Card] = []
 	costs.append_array(faction.hand.get_cards())
@@ -207,6 +208,9 @@ func enumerate_actions(faction: Faction) -> Array[Dictionary]:
 			continue
 		for action in _available_actions():
 			result.append({"cost": cost, "action": action})
+	faction.board.profile_add(
+		"行動列挙", Time.get_ticks_usec() - t0
+	)
 	return result
 
 ## CPU用：列挙した行動を1つ実行する
