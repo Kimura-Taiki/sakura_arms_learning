@@ -145,8 +145,12 @@ func _restore_cards(
 ) -> void:
 	for snapshot in snapshots:
 		#var card := snapshot.new_restore_card(board)
+		var t0 := Time.get_ticks_usec()
 		var card := snapshot.new_restore_card(faction)
+		Board.profile_add("レストア new_restore_card", Time.get_ticks_usec() - t0)
+		t0 = Time.get_ticks_usec()
 		add_card.call(card)
+		Board.profile_add("レストア add_card", Time.get_ticks_usec() - t0)
 
 
 ## FactionSnapshot を辞書型に
