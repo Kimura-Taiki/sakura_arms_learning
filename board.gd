@@ -384,6 +384,13 @@ func evaluate(faction: Faction) -> float:
 	var t1 := Time.get_ticks_usec()
 	var input := BoardVector.new(faction).to_array()
 	profile_add("評価 ベクトル化", Time.get_ticks_usec() - t1)
+	# 非零次元の数を数える。profileの「秒」欄に合計が入り、
+	# 回数で割ると1回あたりの平均非零次元数になる
+	var nonzero := 0
+	for value in input:
+		if value != 0.0:
+			nonzero += 1
+	profile_add("評価 非零次元数(千分)", nonzero * 1000)
 	t1 = Time.get_ticks_usec()
 	var result := network_for(faction).predict(input)
 	profile_add("評価 順伝播", Time.get_ticks_usec() - t1)
