@@ -148,7 +148,9 @@ func init_board(b: Board, o: Faction, c: FactionColor):
 func new_card(texture: String) -> Card:
 	var t0 := Time.get_ticks_usec()
 	var t1 := Time.get_ticks_usec()
-	var card: Card = CARD_SCENE.instantiate()
+	# カード省略時はシーン生成せず、表示を持たないCardを作る
+	var card: Card = Card.new() if Board.card_omit \
+		else CARD_SCENE.instantiate()
 	Board.profile_add(
 		"Faction new_card instantiate", Time.get_ticks_usec() - t1
 	)
@@ -161,8 +163,9 @@ func new_card(texture: String) -> Card:
 	card.holder = self
 	card.controller = self
 	t1 = Time.get_ticks_usec()
-	card.card_clicked.connect(board.action_select.select_cost)
-	card.enlarge_card.connect(board._on_enlarge_card)
+	if not Board.card_omit:
+		card.card_clicked.connect(board.action_select.select_cost)
+		card.enlarge_card.connect(board._on_enlarge_card)
 	Board.profile_add(
 		"Faction new_card connect", Time.get_ticks_usec() - t1
 	)
