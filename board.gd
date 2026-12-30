@@ -381,8 +381,12 @@ func evaluate(faction: Faction) -> float:
 	if winner != null:
 		return 0.0
 	var t0 := Time.get_ticks_usec()
+	var t1 := Time.get_ticks_usec()
 	var input := BoardVector.new(faction).to_array()
+	profile_add("評価 ベクトル化", Time.get_ticks_usec() - t1)
+	t1 = Time.get_ticks_usec()
 	var result := network_for(faction).predict(input)
+	profile_add("評価 順伝播", Time.get_ticks_usec() - t1)
 	profile_add("評価", Time.get_ticks_usec() - t0)
 	return result
 
