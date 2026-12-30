@@ -72,6 +72,8 @@ func init_batch(new_board: Board) -> bool:
 			greedy_debug = true
 		elif arg == "--record":
 			record_arg = true
+		elif arg == "--profile":
+			board.profile_enabled = true
 		elif arg == "--log-add":
 			force_log = true
 		elif arg == "--timer":
@@ -140,6 +142,8 @@ func on_duel_finished(finished_winner: Faction) -> void:
 			]
 			board.add_log(summary)
 			print(summary)
+			if board.profile_enabled:
+				Board.print_profile()
 			if timer_enabled:
 				var elapsed := (
 					Time.get_ticks_msec() - batch_start_msec

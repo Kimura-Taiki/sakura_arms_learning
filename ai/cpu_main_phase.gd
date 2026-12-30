@@ -97,7 +97,9 @@ func _get_chosen():
 
 ## index番目の合法行動を試し実行し、評価を返して盤面を復元する
 func _trial_action(index: int) -> float:
+	var t0 := Time.get_ticks_usec()
 	var snapshot := BoardSnapshot.capture(board)
+	board.profile_add("盤面記録", Time.get_ticks_usec() - t0)
 	var record_was := board.shot_recorder.enabled
 	board.shot_recorder.enabled = false
 	board.trial_mode = true
@@ -106,11 +108,15 @@ func _trial_action(index: int) -> float:
 	for a in actions:
 		if a != chosen:
 			a["action"].queue_free()
+	t0 = Time.get_ticks_usec()
 	await board.action_select.execute_action(
 		tp, chosen["cost"], chosen["action"]
 	)
+	board.profile_add("試し実行の実行部", Time.get_ticks_usec() - t0)
 	var score := board.evaluate(tp)
+	t0 = Time.get_ticks_usec()
 	snapshot.restore(board)
+	board.profile_add("盤面復元", Time.get_ticks_usec() - t0)
 	board.winner = null
 	board.trial_mode = false
 	board.shot_recorder.enabled = record_was
