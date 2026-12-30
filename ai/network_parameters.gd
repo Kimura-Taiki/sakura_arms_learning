@@ -57,8 +57,15 @@ func predict(input: Array[float]) -> float:
 	# Array[float]からPackedFloat32Arrayへ変換
 	var value := PackedFloat32Array(input)
 
-	# 各層を順番に通す
-	for layer in layers:
+	# 第一層は盤面ベクトルの非零次元だけを読む
+	# （438次元のうち非零は平均47次元ほど）
+	var indices := PackedInt32Array()
+	for i in range(value.size()):
+		if value[i] != 0.0:
+			indices.append(i)
+	value = layers[0].forward_sparse(value, indices)
+	# 残りの層を順番に通す
+	for layer in layers.slice(1):
 		value = layer.forward(value)
 
 	return value[0]

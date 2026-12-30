@@ -132,6 +132,30 @@ func forward(input: PackedFloat32Array) -> PackedFloat32Array:
 	return H
 
 
+## 非零次元だけを読む順伝播。第一層用
+##
+## inputのうち indices に挙がった次元だけが非零である前提。
+## 行列はそのままで、触る列を絞ることで計算量を減らす
+func forward_sparse(
+	input: PackedFloat32Array,
+	indices: PackedInt32Array
+) -> PackedFloat32Array:
+	assert(input.size() == input_size, "入力ベクトルの次元が不一致")
+	last_input = input.duplicate()
+	for q in range(output_size):
+		var row := W[q]
+		var sum := -B[q]
+		for p in indices:
+			sum += row[p] * input[p]
+		Z[q] = sum
+		match activation:
+			Activation.RELU:
+				H[q] = maxf(Z[q], 0.0)
+			Activation.SIGMOID:
+				H[q] = _sigmoid(Z[q])
+	return H
+
+
 ## 次層から誤差を逆伝播
 ## next_W: 次層の重み行列
 ## next_D: 次層の生ベクトルに対する勾配
