@@ -34,10 +34,11 @@ const USAGE_NAME_MAP: Dictionary[UsageState, String] = {
 	set(value):
 		var t0 := Time.get_ticks_usec()
 		usage = value
-		if usage == UsageState.Devoted:
-			$Darkened.show()
-		else:
-			$Darkened.hide()
+		if has_node("Darkened") and not Board.card_omit:
+			if usage == UsageState.Devoted:
+				$Darkened.show()
+			else:
+				$Darkened.hide()
 		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 var holder: Faction
 var controller: Faction
@@ -49,18 +50,20 @@ var opposite: Faction:
 	set(value):
 		var t0 := Time.get_ticks_usec()
 		darkened = value
-		if darkened:
-			$Darkened.show()
-		else:
-			$Darkened.hide()
+		if has_node("Darkened") and not Board.card_omit:
+			if darkened:
+				$Darkened.show()
+			else:
+				$Darkened.hide()
 		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 @export var texture: String = "00_hajimari_a_n_1":
 	set(value):
 		var t0 := Time.get_ticks_usec()
 		texture = value
-		$TextureRect.texture = load(
-			"res://cards/" + value + ".png"
-		)
+		if has_node("TextureRect") and not Board.card_omit:
+			$TextureRect.texture = load(
+				"res://cards/" + value + ".png"
+			)
 		Board.profile_add("Card texture設定", Time.get_ticks_usec() - t0)
 ## カードが保有している桜花結晶数
 ##
@@ -69,11 +72,12 @@ var opposite: Faction:
 	set(value):
 		var t0 := Time.get_ticks_usec()
 		sakura = value
-		$Charge/Value.text = str(sakura)
-		if sakura > 0:
-			$Charge.show()
-		else:
-			$Charge.hide()
+		if has_node("Charge") and not Board.card_omit:
+			$Charge/Value.text = str(sakura)
+			if sakura > 0:
+				$Charge.show()
+			else:
+				$Charge.hide()
 		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 ## カードが保有している種結晶数
 ##
@@ -140,6 +144,8 @@ func init_by_texture(new_texture: String):
 	Board.profile_add("Card init_by_texture", Time.get_ticks_usec() - t0)
 
 func copy() -> Card:
+	if Board.card_omit:
+		return copy_light()
 	var t0 := Time.get_ticks_usec()
 	var dpl = self.duplicate() as Card
 	Board.profile_add("Card duplicate", Time.get_ticks_usec() - t0)
@@ -155,6 +161,30 @@ func copy() -> Card:
 		Board.profile_add("Card シグナル接続", Time.get_ticks_usec() - t0)
 	if context is Context:
 		dpl.context = context.shallow_copy()
+	return dpl
+
+## 表示を持たない軽量複製。候補列挙と試し実行用
+func copy_light() -> Card:
+	var t0 := Time.get_ticks_usec()
+	# Damage等のサブクラスを保つため、自分のスクリプトから作る
+	var dpl: Card = get_script().new()
+	dpl.ability = ability
+	dpl.texture = texture
+	dpl.zone = zone
+	dpl.usage = usage
+	dpl.darkened = darkened
+	dpl.sakura = sakura
+	dpl.seed = seed
+	dpl.has_reaped = has_reaped
+	dpl.root = root
+	dpl.holder = holder
+	dpl.controller = controller
+	if context is Context:
+		dpl.context = context.shallow_copy()
+	if self is Damage:
+		(dpl as Damage).value = (self as Damage).value
+		(dpl as Damage).by_reshuffle = (self as Damage).by_reshuffle
+	Board.profile_add("Card 軽量複製", Time.get_ticks_usec() - t0)
 	return dpl
 
 func name(board: Board) -> String:
