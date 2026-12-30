@@ -76,12 +76,14 @@ static func _capture_cards(cards: Array[Card]) -> Array[CardSnapshot]:
 
 
 func restore(faction: Faction) -> void:
+	var t0 := Time.get_ticks_usec()
 	assert(
 		faction.faction_color == faction_color,
 		"FactionSnapshotの復元先が異なる陣営です"
 	)
 
 	# 数値パラメータ
+	var t1 := Time.get_ticks_usec()
 	faction.aura.sakura = aura
 	faction.flare.sakura = flare
 	faction.life.sakura = life
@@ -90,33 +92,35 @@ func restore(faction: Faction) -> void:
 	faction.init_terminals(
 		has_standarded, has_full_powered, terminal
 	)
+	Board.profile_add("陣営復元 数値復元", Time.get_ticks_usec() - t1)
 
 	# メガミを復元
+	t1 = Time.get_ticks_usec()
 	faction.megamis.clear()
 	for path in megami_paths:
 		faction.megamis.append(Megami.create(path))
+	Board.profile_add("陣営復元 メガミ復元", Time.get_ticks_usec() - t1)
 	# 敵カードの記憶を復元
+	t1 = Time.get_ticks_usec()
 	faction.recognized_textures = \
 		recognized_textures.duplicate()
+	Board.profile_add("陣営復元 敵記憶復元", Time.get_ticks_usec() - t1)
 
 	# 既存カードを片付ける
+	t1 = Time.get_ticks_usec()
 	_clear_cards(faction)
+	Board.profile_add("陣営復元 既存カード片付け", Time.get_ticks_usec() - t1)
 
 	# カードを復元して各Pileへ配置
-	#var board = faction.board
-	#_restore_cards(library, board, faction.add_library)
-	#_restore_cards(hand, board, faction.add_hand)
-	#_restore_cards(ultimate, board, faction.add_ultimate)
-	#_restore_cards(discard, board, faction.add_discard)
-	#_restore_cards(played, board, faction.add_played)
-	#_restore_cards(enchant, board, faction.add_enchant)
+	t1 = Time.get_ticks_usec()
 	_restore_cards(library, faction, faction.add_library)
 	_restore_cards(hand, faction, faction.add_hand)
 	_restore_cards(ultimate, faction, faction.add_ultimate)
 	_restore_cards(discard, faction, faction.add_discard)
 	_restore_cards(played, faction, faction.add_played)
 	_restore_cards(enchant, faction, faction.add_enchant)
-	
+	Board.profile_add("陣営復元 カード再配備", Time.get_ticks_usec() - t1)
+	Board.profile_add("陣営復元", Time.get_ticks_usec() - t0)
 
 
 static func _clear_cards(faction: Faction) -> void:
