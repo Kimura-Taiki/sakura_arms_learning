@@ -16,6 +16,8 @@ var greedy_factions: Array[Faction] = []
 var greedy_debug: bool = false
 ## --timer: 連戦の消費時間を測って表示する
 var timer_enabled: bool = false
+## --log-add: 記録なしCPU連戦でもログ操作を省略しない（性能比較用）
+var force_log: bool = false
 static var batch_start_msec: int = 0
 ## CPUの乱数。--seed=数値 で固定できる
 var rng := RandomNumberGenerator.new()
@@ -70,6 +72,8 @@ func init_batch(new_board: Board) -> bool:
 			greedy_debug = true
 		elif arg == "--record":
 			record_arg = true
+		elif arg == "--log-add":
+			force_log = true
 		elif arg == "--timer":
 			timer_enabled = true
 		elif arg == "--no-record":
@@ -84,7 +88,7 @@ func init_batch(new_board: Board) -> bool:
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
 		# 記録もしない連戦ではログ操作を全て省略する
-		if not record:
+		if not record and not force_log:
 			board.log_enabled = false
 	if timer_enabled and batch_index == 0:
 		batch_start_msec = Time.get_ticks_msec()
