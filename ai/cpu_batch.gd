@@ -14,6 +14,11 @@ var cpu_factions: Array[Faction] = []
 var greedy_factions: Array[Faction] = []
 ## 貪欲CPUの候補評価をログに出すか（--greedy-debug）
 var greedy_debug: bool = false
+## --timer: 連戦の消費時間を測って表示する
+var timer_enabled: bool = false
+## --log-add: 記録なしCPU連戦でもログ操作を省略しない（性能比較用）
+var force_log: bool = false
+static var batch_start_msec: int = 0
 ## CPUの乱数。--seed=数値 で固定できる
 var rng := RandomNumberGenerator.new()
 
@@ -67,6 +72,10 @@ func init_batch(new_board: Board) -> bool:
 			greedy_debug = true
 		elif arg == "--record":
 			record_arg = true
+		elif arg == "--log-add":
+			force_log = true
+		elif arg == "--timer":
+			timer_enabled = true
 		elif arg == "--no-record":
 			record = false
 	if batch_index == 0 and batch_remaining == 0:
@@ -78,6 +87,11 @@ func init_batch(new_board: Board) -> bool:
 	# CPU同士では描画待ちで遅くならないようフレーム上限を外す
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
+		# 記録もしない連戦ではログ操作を全て省略する
+		if not record and not force_log:
+			board.log_enabled = false
+	if timer_enabled and batch_index == 0:
+		batch_start_msec = Time.get_ticks_msec()
 	return record
 
 ## 陣営ごとのweightsファイルを指定する（新旧対戦用）
@@ -126,6 +140,13 @@ func on_duel_finished(finished_winner: Faction) -> void:
 			]
 			board.add_log(summary)
 			print(summary)
+			if timer_enabled:
+				var elapsed := (
+					Time.get_ticks_msec() - batch_start_msec
+				) / 1000.0
+				print("消費時間: %.1f秒（1戦平均 %.1f秒）" % [
+					elapsed, elapsed / maxi(batch_index + 1, 1)
+				])
 			board.get_tree().quit.call_deferred()
 		return
 	_tally(finished_winner)
