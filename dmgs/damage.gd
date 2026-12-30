@@ -3,8 +3,9 @@ extends Card
 @export var value: int = 0:
 	set(v):
 		value = v
-		$Value.text = str(value)
-		$LeftTop.text = str(value)
+		if has_node("Value") and not Board.card_omit:
+			$Value.text = str(value)
+			$LeftTop.text = str(value)
 var from_fsz_name: String:
 	get:
 		return Faction.FSZ_NAME_MAP[from_fsz()]

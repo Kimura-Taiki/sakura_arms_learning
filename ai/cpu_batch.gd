@@ -18,6 +18,8 @@ var greedy_debug: bool = false
 var timer_enabled: bool = false
 ## --log-add: 記録なしCPU連戦でもログ操作を省略しない（性能比較用）
 var force_log: bool = false
+## --card-view: カード省略を無効化する（性能比較用）
+var force_card_view: bool = false
 static var batch_start_msec: int = 0
 ## CPUの乱数。--seed=数値 で固定できる
 var rng := RandomNumberGenerator.new()
@@ -72,6 +74,9 @@ func init_batch(new_board: Board) -> bool:
 			greedy_debug = true
 		elif arg == "--record":
 			record_arg = true
+		elif arg == "--card-view":
+			Board.card_omit = false
+			force_card_view = true
 		elif arg == "--profile":
 			board.profile_enabled = true
 		elif arg == "--log-add":
@@ -89,6 +94,8 @@ func init_batch(new_board: Board) -> bool:
 	# CPU同士では描画待ちで遅くならないようフレーム上限を外す
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
+		if not force_card_view:
+			Board.card_omit = true
 		# 記録もしない連戦ではログ操作を全て省略する
 		if not record and not force_log:
 			board.log_enabled = false

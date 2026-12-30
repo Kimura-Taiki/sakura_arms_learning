@@ -241,6 +241,10 @@ static func print_profile() -> void:
 			profile_counts[key],
 		])
 
+## カード省略フラグ。CPU同士戦ではGUIを見る人がいないため、
+## Cardの表示処理と複製を略化する（--card-viewで無効化）
+static var card_omit: bool = false
+
 ## ログ操作を行うか。CPU同士の連戦で記録もしない場合は
 ## CpuBatch が false にして、ログ操作を全て省略する
 var log_enabled: bool = true
