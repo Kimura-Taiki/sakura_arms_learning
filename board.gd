@@ -216,6 +216,27 @@ func get_faction(fc: Faction.FactionColor) -> Faction:
 	assert(false, "fcが想定外："+str(fc))
 	return Faction.new()
 
+## 消費時間の内訳を測るか（--profile）
+var profile_enabled: bool = false
+## 内訳の集計。シーン再読み込みを跨ぐため static
+static var profile_times: Dictionary = {}
+static var profile_counts: Dictionary = {}
+
+## 内訳に時間を加える
+func profile_add(key: String, usec: int) -> void:
+	if not profile_enabled:
+		return
+	profile_times[key] = profile_times.get(key, 0) + usec
+	profile_counts[key] = profile_counts.get(key, 0) + 1
+
+## 内訳を表示する
+static func print_profile() -> void:
+	for key in profile_times:
+		print("内訳 %s: %.2f秒（%d回）" % [
+			key, profile_times[key] / 1000000.0,
+			profile_counts[key],
+		])
+
 ## ログ操作を行うか。CPU同士の連戦で記録もしない場合は
 ## CpuBatch が false にして、ログ操作を全て省略する
 var log_enabled: bool = true
@@ -296,16 +317,22 @@ func choice_card(
 func _trial_choice(
 	card: Card, chooser: Faction, trial: Callable
 ) -> float:
+	var t0 := Time.get_ticks_usec()
 	var snapshot := BoardSnapshot.capture(self)
+	profile_add("盤面記録", Time.get_ticks_usec() - t0)
 	var record_was := shot_recorder.enabled
 	shot_recorder.enabled = false
 	trial_mode = true
+	t0 = Time.get_ticks_usec()
 	if trial.is_valid():
 		await trial.call(card)
 	else:
 		await _default_consequence(card)
+	profile_add("試し実行の実行部", Time.get_ticks_usec() - t0)
 	var score := evaluate(chooser)
+	t0 = Time.get_ticks_usec()
 	snapshot.restore(self)
+	profile_add("盤面復元", Time.get_ticks_usec() - t0)
 	winner = null
 	trial_mode = false
 	shot_recorder.enabled = record_was
@@ -345,8 +372,11 @@ func evaluate(faction: Faction) -> float:
 		return 1.0
 	if winner != null:
 		return 0.0
+	var t0 := Time.get_ticks_usec()
 	var input := BoardVector.new(faction).to_array()
-	return network_for(faction).predict(input)
+	var result := network_for(faction).predict(input)
+	profile_add("評価", Time.get_ticks_usec() - t0)
+	return result
 
 ## テクスチャー文字列群から効果選択肢群を作って一つを実行する命令
 func effect_by_textures(
