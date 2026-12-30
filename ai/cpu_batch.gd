@@ -55,6 +55,10 @@ func init_batch(new_board: Board) -> bool:
 		elif arg == "--random-vs-greedy":
 			_add_cpu(board.blue)
 			_add_greedy(board.red)
+		elif arg.begins_with("--weights-blue="):
+			_load_weights(board.blue, arg.trim_prefix("--weights-blue="))
+		elif arg.begins_with("--weights-red="):
+			_load_weights(board.red, arg.trim_prefix("--weights-red="))
 		elif arg.begins_with("--seed="):
 			batch_base_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--games="):
@@ -75,6 +79,20 @@ func init_batch(new_board: Board) -> bool:
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
 	return record
+
+## 陣営ごとのweightsファイルを指定する（新旧対戦用）
+##
+## パスは res:// からの相対でもよい。
+## 例: --weights-blue=ai/weights_0.json
+func _load_weights(faction: Faction, path: String) -> void:
+	if not path.begins_with("res://"):
+		path = "res://" + path
+	var network := NetworkParameters.new()
+	if network.load_weights(path):
+		board.eval_networks[faction] = network
+		print("weights指定: ", path)
+	else:
+		push_error("weightsを読めません: " + path)
 
 ## CPU陣営に追加する（重複は除く）
 func _add_cpu(faction: Faction) -> void:

@@ -2,7 +2,7 @@
 ##
 ## 担当の切り分け:
 ## - 盤面記録（shots保存・result.json）: managers/shot_recorder.gd
-## - CPU設定・連戦: ai/cpu_batch.gd
+## - CPU設定・連戦: managers/cpu_batch.gd
 ## - 行動選択: managers/action_select.gd
 ## - 決闘の進行: managers/duel_manager.gd
 ## - 学習: ai/board_trainer.gd
@@ -67,6 +67,12 @@ var phase: Phase
 const EVAL_SCALE: float = 360.67
 ## 評価用ネットワーク
 var eval_network := NetworkParameters.new()
+## 陣営ごとに指定された評価ネットワーク。無ければ eval_network を使う
+var eval_networks: Dictionary = {}
+
+## その陣営が判断に使う評価ネットワーク
+func network_for(faction: Faction) -> NetworkParameters:
+	return eval_networks.get(faction, eval_network)
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
 signal main_phase_end
 ## 勝敗が決したら勝者の陣営が入る。決闘ループの終了条件
@@ -330,7 +336,7 @@ func evaluate(faction: Faction) -> float:
 	if winner != null:
 		return 0.0
 	var input := BoardVector.new(faction).to_array()
-	return eval_network.predict(input)
+	return network_for(faction).predict(input)
 
 ## テクスチャー文字列群から効果選択肢群を作って一つを実行する命令
 func effect_by_textures(
@@ -435,9 +441,9 @@ func update_eval_label() -> void:
 ## 一陣営分の評価文字列を「青:80%(500)」の形式で作る
 func _eval_text(label: String, faction: Faction) -> String:
 	var input := BoardVector.new(faction).to_array()
-	var win_rate := eval_network.predict(input)
+	var win_rate := network_for(faction).predict(input)
 	# 評価値は出力層のシグモイド適用前の値Zを拡大したもの
-	var score := roundi(eval_network.layers[-1].Z[0] * EVAL_SCALE*10)
+	var score := roundi(network_for(faction).layers[-1].Z[0] * EVAL_SCALE*10)
 	return "%s:%d%%(%d)" % [label, roundi(win_rate * 100.0), score]
 
 var board_snapshot: BoardSnapshot
