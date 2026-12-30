@@ -105,16 +105,17 @@ func _available_actions() -> Array[Card]:
 ## 選択肢に入らなかった copy は忘れずに queue_free で削除するように
 #func _basic_action_array(ba: Card, root: Card) -> Array[Card]:
 func _basic_action_array(ba: Card) -> Array[Card]:
+	# 複製は重いので、まず複製元のまま can_play を聞く。
+	# 基本動作の can_play は controller と盤面を読むだけ
+	ba.holder = ctrl
+	ba.controller = ctrl
+	if not ba.can_play(board):
+		return []
 	var copy := ba.copy() as Card
 	copy.root = copy
-	#copy.holder = root.holder
-	#copy.controller = root.controller
 	copy.holder = ctrl
 	copy.controller = ctrl
-	if copy.can_play(board):
-		return [copy]
-	copy.queue_free()
-	return []
+	return [copy]
 
 ## 該当カードがプレイ可能かの判断
 ##
