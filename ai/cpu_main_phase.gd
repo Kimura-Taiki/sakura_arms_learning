@@ -26,13 +26,13 @@ func execute_random(faction: Faction):
 		var pick := board.rng.randi_range(0, actions.size())
 		if pick == actions.size():
 			for a in actions:
-				a["action"].queue_free()
+				a["action"].queue_free_profiled()
 			board.add_log(tp.fc_name + "はターンを終了する")
 			return
 		var chosen: Dictionary = actions[pick]
 		for a in actions:
 			if a != chosen:
-				a["action"].queue_free()
+				a["action"].queue_free_profiled()
 		await board.action_select.execute_action(
 			tp, chosen["cost"], chosen["action"]
 		)
@@ -70,7 +70,7 @@ func _get_chosen():
 	var labels: Array[String] = []
 	for a in actions:
 		labels.append(_action_label(a))
-		a["action"].queue_free()
+		a["action"].queue_free_profiled()
 	var best_index := -1
 	var best_score := board.evaluate(tp)
 	if board.cpu_batch.greedy_debug:
@@ -92,7 +92,7 @@ func _get_chosen():
 	var chosen: Dictionary = fresh[best_index]
 	for a in fresh:
 		if a != chosen:
-			a["action"].queue_free()
+			a["action"].queue_free_profiled()
 	return chosen
 
 ## index番目の合法行動を試し実行し、評価を返して盤面を復元する
@@ -107,7 +107,7 @@ func _trial_action(index: int) -> float:
 	var chosen: Dictionary = actions[index]
 	for a in actions:
 		if a != chosen:
-			a["action"].queue_free()
+			a["action"].queue_free_profiled()
 	t0 = Time.get_ticks_usec()
 	await board.action_select.execute_action(
 		tp, chosen["cost"], chosen["action"]

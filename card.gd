@@ -32,11 +32,13 @@ const USAGE_NAME_MAP: Dictionary[UsageState, String] = {
 }
 @export var usage: UsageState = UsageState.Unused:
 	set(value):
+		var t0 := Time.get_ticks_usec()
 		usage = value
 		if usage == UsageState.Devoted:
 			$Darkened.show()
 		else:
 			$Darkened.hide()
+		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 var holder: Faction
 var controller: Faction
 var opposite: Faction:
@@ -45,28 +47,34 @@ var opposite: Faction:
 @export var root: Card
 @export var darkened: bool = false:
 	set(value):
+		var t0 := Time.get_ticks_usec()
 		darkened = value
 		if darkened:
 			$Darkened.show()
 		else:
 			$Darkened.hide()
+		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 @export var texture: String = "00_hajimari_a_n_1":
 	set(value):
+		var t0 := Time.get_ticks_usec()
 		texture = value
 		$TextureRect.texture = load(
 			"res://cards/" + value + ".png"
 		)
+		Board.profile_add("Card texture設定", Time.get_ticks_usec() - t0)
 ## カードが保有している桜花結晶数
 ##
 ## 基本は付与の納だが一部切札がカウント用に保持している
 @export var sakura: int = 0:
 	set(value):
+		var t0 := Time.get_ticks_usec()
 		sakura = value
 		$Charge/Value.text = str(sakura)
 		if sakura > 0:
 			$Charge.show()
 		else:
 			$Charge.hide()
+		Board.profile_add("Card setter表示", Time.get_ticks_usec() - t0)
 ## カードが保有している種結晶数
 ##
 ## 後々描画処理が入るが今は生数値
@@ -117,22 +125,34 @@ static func get_instance_count() -> int:
 
 	instances = alive
 	return instances.size()
+## queue_freeの予約自体を計測する（実際の解放はフレーム終わり）
+func queue_free_profiled() -> void:
+	var t0 := Time.get_ticks_usec()
+	queue_free()
+	Board.profile_add("Card queue_free予約", Time.get_ticks_usec() - t0)
+
 func init_by_texture(new_texture: String):
+	var t0 := Time.get_ticks_usec()
 	self.texture = new_texture
 	self.ability = load(
 		"res://abilities/a_"+new_texture+".gd"
 	).new() as Ability
+	Board.profile_add("Card init_by_texture", Time.get_ticks_usec() - t0)
 
 func copy() -> Card:
+	var t0 := Time.get_ticks_usec()
 	var dpl = self.duplicate() as Card
+	Board.profile_add("Card duplicate", Time.get_ticks_usec() - t0)
 	dpl.ability = self.ability
 	dpl.root = root
 	dpl.holder = holder
 	dpl.controller = controller
 	if controller != null:
+		t0 = Time.get_ticks_usec()
 		dpl.enlarge_card.connect(
 			controller.board._on_enlarge_card
 		)
+		Board.profile_add("Card シグナル接続", Time.get_ticks_usec() - t0)
 	if context is Context:
 		dpl.context = context.shallow_copy()
 	return dpl

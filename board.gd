@@ -217,14 +217,18 @@ func get_faction(fc: Faction.FactionColor) -> Faction:
 	return Faction.new()
 
 ## 消費時間の内訳を測るか（--profile）
-var profile_enabled: bool = false
+var profile_enabled: bool = false:
+	set(value):
+		profile_enabled = value
+		profile_enabled_static = value
+static var profile_enabled_static: bool = false
 ## 内訳の集計。シーン再読み込みを跨ぐため static
 static var profile_times: Dictionary = {}
 static var profile_counts: Dictionary = {}
 
 ## 内訳に時間を加える
-func profile_add(key: String, usec: int) -> void:
-	if not profile_enabled:
+static func profile_add(key: String, usec: int) -> void:
+	if not profile_enabled_static:
 		return
 	profile_times[key] = profile_times.get(key, 0) + usec
 	profile_counts[key] = profile_counts.get(key, 0) + 1
