@@ -45,8 +45,10 @@ func new_restore_card(faction: Faction) -> Card:
 	return card
 
 ## スナップショットの内容をCard実体に復元する
+##
+## cardは new_card(texture) で初期化済みである前提。
+## ここで init_by_texture を重ねて呼ばない
 func restore(card: Card, board: Board) -> void:
-	card.init_by_texture(texture)
 	card.zone = zone
 	card.usage = usage
 	card.holder = board.get_faction(holder)
