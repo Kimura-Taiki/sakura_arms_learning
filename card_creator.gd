@@ -54,6 +54,19 @@ func copy_card(card: Card) -> Card:
 	return dpl
 
 
+## ダメージ選択肢カードを生成する（旧 AttackStats._new_damage）
+func new_damage(path: String, value: int, recipient: Faction) -> Damage:
+	var scene := load(path) as PackedScene
+	assert(scene != null, "Damage scene の読み込み失敗: " + path)
+	var dmg := scene.instantiate() as Damage
+	dmg.value = value
+	dmg.holder = recipient
+	dmg.controller = recipient
+	dmg.root = dmg
+	_register(dmg)
+	return dmg
+
+
 ## IDからカードを引く。解放済みなら null
 func get_card(id: int) -> Card:
 	var ref: WeakRef = cards_by_id.get(id)
