@@ -195,32 +195,4 @@ script = ExtResource("19_y1vqq")
 [node name="OptionsChoice" type="Node" parent="Managers" unique_id=557354879]
 script = ExtResource("20_ftc52")
 
-[node name="FirstButton" type="Button" parent="." unique_id=754388854]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -276.0
-offset_right = 444.0
-offset_bottom = -124.0
-grow_vertical = 2
-theme_override_font_sizes/font_size = 48
-text = "生存カード数"
-icon = ExtResource("22_8issi")
-
-[node name="SecondButton" type="Button" parent="." unique_id=1097779691]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -76.0
-offset_right = 444.0
-offset_bottom = 76.0
-grow_vertical = 2
-theme_override_font_sizes/font_size = 48
-text = "生存カード数"
-icon = ExtResource("23_mrqbj")
-
 [connection signal="pressed" from="MainPhaseEnd" to="." method="_on_main_phase_end_pressed"]
-[connection signal="pressed" from="FirstButton" to="." method="_on_first_button_pressed"]
-[connection signal="pressed" from="SecondButton" to="." method="_on_second_button_pressed"]
