@@ -93,11 +93,12 @@ func init_batch(new_board: Board) -> bool:
 		record = false
 	if batch_base_seed >= 0:
 		rng.seed = batch_base_seed + batch_index
+	# カード省略はCPU同士のときだけ。人間が参加する対局では
+	# 付与などの再描画が必要なので、静的変数を明示的に戻す
+	Board.card_omit = cpu_factions.size() == 2 and not force_card_view
 	# CPU同士では描画待ちで遅くならないようフレーム上限を外す
 	if cpu_factions.size() == 2:
 		Engine.max_fps = 0
-		if not force_card_view:
-			Board.card_omit = true
 		# 記録もしない連戦ではログ操作を全て省略する
 		if not record and not force_log:
 			board.log_enabled = false
