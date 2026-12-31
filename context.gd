@@ -32,10 +32,6 @@ var as_reaction: bool = false
 ## 誘発効果の起動元となった起動元イベント。誘発効果処理で使用
 var trigger_event: Event = null
 
-## 封印の紐付け
-##
-## 主に論破といんだすとりあが対象。複数回紐付けがあり得るので配列
-var sealed: Array[Card] = []
 
 ## Contextの浅いコピーを生成
 func shallow_copy() -> Context:

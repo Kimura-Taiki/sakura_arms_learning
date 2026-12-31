@@ -86,6 +86,9 @@ var opposite: Faction:
 ## 付与が開始フェイズの結晶支払いをしたか否か
 @export var has_reaped: bool = false
 var context: Context
+
+## 封印領域のカード群。長期保持する属性なのでCardに属する
+var sealed: Array[SealedCard] = []
 ## Card.controller の陣営名
 var controller_name: String:
 	get:
@@ -161,6 +164,10 @@ func copy() -> Card:
 		Board.profile_add("Card シグナル接続", Time.get_ticks_usec() - t0)
 	if context is Context:
 		dpl.context = context.shallow_copy()
+	for sealed_card in sealed:
+		dpl.sealed.append(SealedCard.new(
+			sealed_card.faction_color, sealed_card.texture
+		))
 	return dpl
 
 ## 表示を持たない軽量複製。候補列挙と試し実行用
@@ -181,6 +188,10 @@ func copy_light() -> Card:
 	dpl.controller = controller
 	if context is Context:
 		dpl.context = context.shallow_copy()
+	for sealed_card in sealed:
+		dpl.sealed.append(SealedCard.new(
+			sealed_card.faction_color, sealed_card.texture
+		))
 	if self is Damage:
 		(dpl as Damage).value = (self as Damage).value
 		(dpl as Damage).by_reshuffle = (self as Damage).by_reshuffle

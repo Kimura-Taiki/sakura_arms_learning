@@ -12,8 +12,8 @@ var darkened: bool
 var sakura: int
 var has_reaped: bool
 
-## Card.context.sealed に格納されたカードの識別子
-var sealed: Array[String] = []
+## Card.sealed に格納されたカードの識別子
+var sealed: Array[SealedCard] = []
 
 
 ## Card実体からスナップショットを作成する
@@ -29,9 +29,10 @@ static func capture(card: Card) -> CardSnapshot:
 	snapshot.sakura = card.sakura
 	snapshot.has_reaped = card.has_reaped
 
-	if card.context != null:
-		for sealed_card in card.context.sealed:
-			snapshot.sealed.append(sealed_card.texture)
+	for sealed_card in card.sealed:
+		snapshot.sealed.append(SealedCard.new(
+			sealed_card.faction_color, sealed_card.texture
+		))
 
 	return snapshot
 
@@ -57,12 +58,10 @@ func restore(card: Card, board: Board) -> void:
 	card.sakura = sakura
 	card.has_reaped = has_reaped
 
-	if not sealed.is_empty():
-		card.context = Context.new()
-		for sealed_texture in sealed:
-			var sealed_card := Card.new()
-			sealed_card.init_by_texture(sealed_texture)
-			card.context.sealed.append(sealed_card)
+	for sealed_card in sealed:
+		card.sealed.append(SealedCard.new(
+			sealed_card.faction_color, sealed_card.texture
+		))
 
 ## JSON用の dict 型を作る
 func to_dict() -> Dictionary:
@@ -75,7 +74,7 @@ func to_dict() -> Dictionary:
 		"darkened": darkened,
 		"sakura": sakura,
 		"has_reaped": has_reaped,
-		"sealed": sealed,
+		"sealed": _sealed_to_dict(),
 	}
 
 
@@ -92,6 +91,20 @@ static func from_dict(data: Dictionary) -> CardSnapshot:
 	snapshot.darkened = data["darkened"]
 	snapshot.sakura = data["sakura"]
 	snapshot.has_reaped = data["has_reaped"]
-	snapshot.sealed.assign(data["sealed"])
+	for entry in data["sealed"]:
+		snapshot.sealed.append(SealedCard.new(
+			entry["faction_color"] as Faction.FactionColor,
+			entry["texture"]
+		))
 
 	return snapshot
+
+
+func _sealed_to_dict() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for sealed_card in sealed:
+		result.append({
+			"faction_color": sealed_card.faction_color,
+			"texture": sealed_card.texture,
+		})
+	return result
