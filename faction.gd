@@ -146,33 +146,7 @@ func init_board(b: Board, o: Faction, c: FactionColor):
 	opposite.get_node("Enchant/Pile")
 
 func new_card(texture: String) -> Card:
-	var t0 := Time.get_ticks_usec()
-	var t1 := Time.get_ticks_usec()
-	# カード省略時はシーン生成せず、表示を持たないCardを作る
-	var card: Card = Card.new() if Board.card_omit \
-		else CARD_SCENE.instantiate()
-	Board.profile_add(
-		"Faction new_card instantiate", Time.get_ticks_usec() - t1
-	)
-	t1 = Time.get_ticks_usec()
-	card.init_by_texture(texture)
-	Board.profile_add(
-		"Faction new_card texture", Time.get_ticks_usec() - t1
-	)
-	card.root = card
-	card.holder = self
-	card.controller = self
-	t1 = Time.get_ticks_usec()
-	if not Board.card_omit:
-		card.card_clicked.connect(board.action_select.select_cost)
-		card.enlarge_card.connect(board._on_enlarge_card)
-	Board.profile_add(
-		"Faction new_card connect", Time.get_ticks_usec() - t1
-	)
-	Board.profile_add(
-		"Faction new_card", Time.get_ticks_usec() - t0
-	)
-	return card
+	return board.card_creator.new_card(self, texture)
 
 func add_library(card: Card):
 	var old_zone_name := card.zone_name

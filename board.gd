@@ -78,6 +78,7 @@ var shot_recorder: ShotRecorder
 ## CPUのメインフェイズの担当
 var cpu_main_phase: CpuMainPhase
 var cpu_choice: CpuChoice
+var card_creator: CardCreator
 ## CPUが操作する陣営。人間同士なら空
 var cpu_factions: Array[Faction]:
 	get:
@@ -99,6 +100,8 @@ func is_greedy(faction: Faction) -> bool:
 var trial_mode: bool = false
 
 func _ready() -> void:
+	card_creator = CardCreator.new()
+	card_creator.init_creator(self)
 	action_select = ActionSelect.new()
 	action_select.init_action_select(self)
 	choice_effect = ChoiceEffect.new()
