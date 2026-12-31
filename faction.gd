@@ -223,6 +223,10 @@ func add_ultimate(card: Card, dkd: bool = false):
 func add_enchant(card: Card):
 	var old_zone_name := card.zone_name
 	$Enchant/Pile.add_card(card, Card.Zone.Enchant)
+	# Pile.add_card はカードを隠す。付与は盤面に見せるものなので戻す。
+	# 試し実行の復元でもここを通るため、復元後に消えない
+	if not Board.card_omit:
+		card.show()
 	$Params.count_again()
 	board.add_log(
 		card.holder_name+"の『"+card.name(board)+"』は"+
