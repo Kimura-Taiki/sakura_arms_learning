@@ -15,8 +15,8 @@ func get_cards() -> Array[Card]:
 
 func add_card(card: Card, zone: Card.Zone, dkd: bool = false):
 	pile.add_card(card, zone, dkd)
-	#$Pile.add_card(card, zone)
-	#card.darkened = false
+	if Board.card_omit:
+		return
 	card.show()
 	arrange_cards()
 

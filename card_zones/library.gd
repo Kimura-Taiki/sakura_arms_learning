@@ -5,6 +5,8 @@ var pile: Pile:
 signal show_cards(cards: Array[Card])
 
 func count_again():
+	if Board.card_omit:
+		return
 	$Value.text = str($Pile.get_card_count())
 
 func add_card(card: Card):

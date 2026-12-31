@@ -3,6 +3,8 @@ extends Button
 signal show_cards(cards: Array[Card])
 
 func count_again():
+	if Board.card_omit:
+		return
 	$DiscardValue.text = "伏"+str(
 		$DiscardPile.get_card_count()
 	)
