@@ -4,6 +4,8 @@ extends RefCounted
 const CARD_SCENE: PackedScene = preload("res://card.tscn")
 
 var texture: String
+## Card.id。旧形式の記録には無いので-1
+var id: int = -1
 var zone: Card.Zone
 var usage: Card.UsageState
 var holder: Faction.FactionColor
@@ -21,6 +23,7 @@ static func capture(card: Card) -> CardSnapshot:
 	var snapshot := CardSnapshot.new()
 
 	snapshot.texture = card.texture
+	snapshot.id = card.id
 	snapshot.zone = card.zone
 	snapshot.usage = card.usage
 	snapshot.holder = card.holder.faction_color
@@ -43,6 +46,8 @@ func new_restore_card(faction: Faction) -> Card:
 	#restore(card, board)
 	var card := faction.new_card(texture)
 	restore(card, faction.board)
+	if id >= 0:
+		faction.board.card_creator.register_restored(card, id)
 	return card
 
 ## スナップショットの内容をCard実体に復元する
@@ -67,6 +72,7 @@ func restore(card: Card, board: Board) -> void:
 func to_dict() -> Dictionary:
 	return {
 		"texture": texture,
+		"id": id,
 		"zone": zone,
 		"usage": usage,
 		"holder": holder,
@@ -83,6 +89,7 @@ static func from_dict(data: Dictionary) -> CardSnapshot:
 	var snapshot := CardSnapshot.new()
 
 	snapshot.texture = data["texture"]
+	snapshot.id = int(data.get("id", -1))
 	snapshot.zone = data["zone"] as Card.Zone
 	snapshot.usage = data["usage"] as Card.UsageState
 	snapshot.holder = data["holder"] as Faction.FactionColor

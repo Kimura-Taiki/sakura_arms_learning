@@ -87,6 +87,9 @@ var opposite: Faction:
 @export var has_reaped: bool = false
 var context: Context
 
+## 盤面内で一意な識別子。CardCreatorが振る。未割り当ては-1
+var id: int = -1
+
 ## 封印領域のカード群。長期保持する属性なのでCardに属する
 var sealed: Array[SealedCard] = []
 ## Card.controller の陣営名
@@ -146,7 +149,14 @@ func init_by_texture(new_texture: String):
 	).new() as Ability
 	Board.profile_add("Card init_by_texture", Time.get_ticks_usec() - t0)
 
+## 複製する。ID割り当てはCardCreatorを通す
 func copy() -> Card:
+	if controller != null and controller.board != null:
+		return controller.board.card_creator.copy_card(self)
+	return copy_without_id()
+
+
+func copy_without_id() -> Card:
 	if Board.card_omit:
 		return copy_light()
 	var t0 := Time.get_ticks_usec()

@@ -21,11 +21,7 @@ func init_action_select(new_board: Board) -> void:
 func _init_basic_actions() -> Array[Card]:
 	var bas := [] as Array[Card]
 	for i in range(5):
-		var card: Card = CARD_SCENE.instantiate()
-		card.init_by_texture(
-			"00_kihondousa_"+str(i+1)
-		)
-		bas.append(card)
+		bas.append(board.card_creator.new_basic_action(i))
 	return bas
 
 ## ActionSelect の第一段階。手札をクリックした際の処理
