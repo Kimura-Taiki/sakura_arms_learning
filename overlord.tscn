@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://overlord.gd" id="1"]
+[ext_resource type="Script" uid="uid://bkopkhahor8e0" path="res://overlord.gd" id="1"]
 [ext_resource type="PackedScene" uid="uid://csq0xqdjnoax5" path="res://board.tscn" id="2"]
 
 [node name="Overlord" type="Node"]
