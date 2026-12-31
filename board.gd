@@ -290,8 +290,9 @@ func choice_card(
 	cards: Array[Card], chooser: Faction = null,
 	trial: Callable = Callable()
 ) -> Card:
-	if chooser == null:
-		chooser = cards[0].controller
+	assert(chooser != null, "chooser が未指定です")
+	#if chooser == null:
+	#	chooser = cards[0].controller
 	# 勝敗が決していたら選択を省略して巻き戻す
 	if winner != null:
 		return cards[0].root
