@@ -27,15 +27,7 @@ var effect_card: Card = null
 ## 二次対応不可なら AttackExecute の対応捜索を打ち切り
 var as_reaction: bool = false
 
-## 被対応カード。対応されるカード
-##
-## 対応捜索時に代入される
-var reacted_card: Card = null
 
-## 対応中カード。被対応カードに対応しているカード
-##
-## 基本的にnull。対応プレイ時に代入される
-var reacting_card: Card = null
 
 ## 誘発効果の起動元となった起動元イベント。誘発効果処理で使用
 var trigger_event: Event = null
@@ -51,7 +43,5 @@ func shallow_copy() -> Context:
 	copied.physical_card = physical_card
 	copied.effect_card = effect_card
 	copied.as_reaction = as_reaction
-	copied.reacted_card = reacted_card
-	copied.reacting_card = reacting_card
 	copied.trigger_event = trigger_event
 	return copied

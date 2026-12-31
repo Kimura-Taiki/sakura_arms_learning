@@ -65,7 +65,6 @@ func execute(
 		board,
 		card,
 	)
-	card.context.reacting_card = choiced_card
 	if choiced_card.cancelable(board, card):
 		board.add_log("打ち消された為に攻撃失敗")
 		_destroy_options()

@@ -58,12 +58,9 @@ func standard_context() -> Context:
 	ctx.physical_card = physical_card
 	ctx.effect_card = effect_card
 	ctx.as_reaction = false
-	ctx.reacted_card = null
-	ctx.reacting_card = null
 	return ctx
 
 func reacting_context() -> Context:
 	var ctx = standard_context()
 	ctx.as_reaction = true
-	ctx.reacted_card = reacted_card
 	return ctx	
