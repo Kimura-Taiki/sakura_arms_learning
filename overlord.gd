@@ -9,6 +9,10 @@ extends Node
 @onready var board: Board = $Board
 
 
+func _ready() -> void:
+	MockSetup.setup_by_duel_setup(board)
+
+
 func _on_first_button_pressed() -> void:
 	board.train_from_shots()
 	board.update_eval_label()

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="桜花決闘盤面"
-run/main_scene="uid://csq0xqdjnoax5"
+run/main_scene="uid://ctpn1xdu2tb0o"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
