@@ -164,7 +164,7 @@ func _select_action(card: Card) -> void:
 	# 行動を終えた盤面を、プレイ回数を増やしてから記録する
 	board.action_count += 1
 	board.save_snapshot_shot()
-	board.update_eval_label()
+	board.request_eval_update()
 
 ## 基本動作に必要なコストの支払い
 func _spend_basic_action_cost():

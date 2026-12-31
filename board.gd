@@ -63,16 +63,10 @@ enum Phase {
 }
 ## 現在のフェイズ状況
 var phase: Phase
-## 勝率80%が評価値500になる換算係数（500 / ln4）
-const EVAL_SCALE: float = 360.67
-## 評価用ネットワーク
-var eval_network := NetworkParameters.new()
-## 陣営ごとに指定された評価ネットワーク。無ければ eval_network を使う
-var eval_networks: Dictionary = {}
-
-## その陣営が判断に使う評価ネットワーク
-func network_for(faction: Faction) -> NetworkParameters:
-	return eval_networks.get(faction, eval_network)
+## 評価器。Overlordが所有し、配備時に渡される
+var evaluator: Evaluator
+## 評価表示の更新要求。実際に計算するのは評価器側
+signal eval_update_requested
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
 signal main_phase_end
 ## 勝敗が決したら勝者の陣営が入る。決闘ループの終了条件
@@ -144,9 +138,6 @@ func _ready() -> void:
 	#$Log.clear()
 	clear_log()
 	add_log("Board の準備が完了しました")
-	# 学習済み重みがあれば読み込む。無ければランダム初期化のまま
-	if eval_network.load_weights():
-		add_log("学習済み重みを読み込みました")
 
 ## 復号の為の Faction 検索関数。 dict でも可能だが面倒だし当座これで
 ##
@@ -281,7 +272,7 @@ func _trial_choice(
 	else:
 		await _default_consequence(card)
 	profile_add("試し実行の実行部", Time.get_ticks_usec() - t0)
-	var score := evaluate(chooser)
+	var score := evaluator.evaluate(self, chooser)
 	t0 = Time.get_ticks_usec()
 	snapshot.restore(self)
 	profile_add("盤面復元", Time.get_ticks_usec() - t0)
@@ -317,29 +308,6 @@ func _remap_card(card: Card) -> Card:
 	var copy := card.copy()
 	copy.root = copy
 	return copy
-
-## その陣営から見た現在の勝率評価
-func evaluate(faction: Faction) -> float:
-	if winner == faction:
-		return 1.0
-	if winner != null:
-		return 0.0
-	var t0 := Time.get_ticks_usec()
-	var t1 := Time.get_ticks_usec()
-	var input := BoardVector.new(faction).to_array()
-	profile_add("評価 ベクトル化", Time.get_ticks_usec() - t1)
-	# 非零次元の数を数える。profileの「秒」欄に合計が入り、
-	# 回数で割ると1回あたりの平均非零次元数になる
-	var nonzero := 0
-	for value in input:
-		if value != 0.0:
-			nonzero += 1
-	profile_add("評価 非零次元数(千分)", nonzero * 1000)
-	t1 = Time.get_ticks_usec()
-	var result := network_for(faction).predict(input)
-	profile_add("評価 順伝播", Time.get_ticks_usec() - t1)
-	profile_add("評価", Time.get_ticks_usec() - t0)
-	return result
 
 ## テクスチャー文字列群から効果選択肢群を作って一つを実行する命令
 func effect_by_textures(
@@ -431,23 +399,14 @@ func _input(event: InputEvent) -> void:
 func _on_main_phase_end_pressed() -> void:
 	main_phase_end.emit()
 
-## 両陣営の現状の評価を $EvalLabel に書き出す
-func update_eval_label() -> void:
-	# CPU同士の連戦では評価表示を更新しない（高速化）
-	if cpu_factions.size() == 2:
-		return
-	$EvalLabel.text = (
-		_eval_text("青", blue) + "\n" +
-		_eval_text("赤", red)
-	)
+## 評価表示の更新を要求する。計算は評価器側が行う
+func request_eval_update() -> void:
+	eval_update_requested.emit()
 
-## 一陣営分の評価文字列を「青:80%(500)」の形式で作る
-func _eval_text(label: String, faction: Faction) -> String:
-	var input := BoardVector.new(faction).to_array()
-	var win_rate := network_for(faction).predict(input)
-	# 評価値は出力層のシグモイド適用前の値Zを拡大したもの
-	var score := roundi(network_for(faction).layers[-1].Z[0] * EVAL_SCALE*10)
-	return "%s:%d%%(%d)" % [label, roundi(win_rate * 100.0), score]
+
+## 評価文字列を $EvalLabel に描画する
+func show_eval_label(text: String) -> void:
+	$EvalLabel.text = text
 
 var board_snapshot: BoardSnapshot
 
@@ -462,26 +421,6 @@ func save_snapshot_shot() -> void:
 ## 勝敗をresult.jsonへ書く（ShotRecorderへ委譲）
 func save_result(winner_faction: Faction) -> void:
 	shot_recorder.save_result(winner_faction)
-
-## shots の盤面記録で評価ネットワークを学習し、重みを保存する
-##
-## 勝者は shots/result.json（{"winner": "blue"} 形式）があればそれを、
-## 無ければ青勝ちとして扱う。学習中は盤面を一時的に書き換えるので、
-## 対局の開始前か終了後に押す想定。
-func train_from_shots() -> void:
-	var result := BoardTrainer.train(self, eval_network)
-	if int(result.get("samples", 0)) == 0:
-		add_log("学習サンプルがありません")
-		return
-	eval_network.save_weights()
-	add_log(
-		"学習完了: %dサンプル 損失 %.4f → %.4f" % [
-			result["samples"],
-			result["initial_loss"],
-			result["final_loss"],
-		]
-	)
-
 
 ## 決闘終了時に DuelManager から呼ばれる（CpuBatchへ委譲）
 func on_duel_finished(finished_winner: Faction) -> void:

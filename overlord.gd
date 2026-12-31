@@ -7,15 +7,33 @@ class_name Overlord
 extends Node
 
 @onready var board: Board = $Board
+var evaluator := Evaluator.new()
+
+
+func _enter_tree() -> void:
+	$Board.evaluator = evaluator
 
 
 func _ready() -> void:
+	board.eval_update_requested.connect(_on_eval_update_requested)
+	if evaluator.load_weights():
+		board.add_log("学習済み重みを読み込みました")
 	MockSetup.setup_by_duel_setup(board)
 
 
+func _on_eval_update_requested() -> void:
+	# CPU同士の連戦では評価表示を更新しない（高速化）
+	if board.cpu_factions.size() == 2:
+		return
+	board.show_eval_label(
+		evaluator.eval_text(board.blue, "青") + "\n"
+		+ evaluator.eval_text(board.red, "赤")
+	)
+
+
 func _on_first_button_pressed() -> void:
-	board.train_from_shots()
-	board.update_eval_label()
+	board.add_log(evaluator.train_from_shots(board))
+	board.request_eval_update()
 
 
 func _on_second_button_pressed() -> void:
