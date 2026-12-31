@@ -87,7 +87,9 @@ func init_batch(new_board: Board) -> bool:
 			record = false
 	if batch_index == 0 and batch_remaining == 0:
 		batch_remaining = games
-	if games > 1 and not record_arg:
+	# 連戦の記録省略はCPU同士のときだけ。
+	# 人間が参加する対局は盤面記録が学習データになるので常に残す
+	if games > 1 and not record_arg and cpu_factions.size() == 2:
 		record = false
 	if batch_base_seed >= 0:
 		rng.seed = batch_base_seed + batch_index

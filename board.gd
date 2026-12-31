@@ -147,7 +147,6 @@ func _ready() -> void:
 	# 学習済み重みがあれば読み込む。無ければランダム初期化のまま
 	if eval_network.load_weights():
 		add_log("学習済み重みを読み込みました")
-	MockSetup.setup_by_duel_setup(self)
 
 ## 復号の為の Faction 検索関数。 dict でも可能だが面倒だし当座これで
 ##
