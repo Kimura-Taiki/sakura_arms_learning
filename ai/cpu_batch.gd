@@ -114,7 +114,7 @@ func _load_weights(faction: Faction, path: String) -> void:
 		path = "res://" + path
 	var network := NetworkParameters.new()
 	if network.load_weights(path):
-		board.eval_networks[faction] = network
+		board.evaluator.networks[faction] = network
 		print("weights指定: ", path)
 	else:
 		push_error("weightsを読めません: " + path)

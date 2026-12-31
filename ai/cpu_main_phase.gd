@@ -72,7 +72,7 @@ func _get_chosen():
 		labels.append(_action_label(a))
 		a["action"].queue_free_profiled()
 	var best_index := -1
-	var best_score := board.evaluate(tp)
+	var best_score := board.evaluator.evaluate(board, tp)
 	if board.cpu_batch.greedy_debug:
 		board.add_log("貪欲候補（現在 %.3f）:" % best_score)
 	for index in range(count):
@@ -113,7 +113,7 @@ func _trial_action(index: int) -> float:
 		tp, chosen["cost"], chosen["action"]
 	)
 	board.profile_add("試し実行の実行部", Time.get_ticks_usec() - t0)
-	var score := board.evaluate(tp)
+	var score := board.evaluator.evaluate(board, tp)
 	t0 = Time.get_ticks_usec()
 	snapshot.restore(board)
 	board.profile_add("盤面復元", Time.get_ticks_usec() - t0)
