@@ -520,21 +520,6 @@ func save_snapshot_shot() -> void:
 func save_result(winner_faction: Faction) -> void:
 	shot_recorder.save_result(winner_faction)
 
-func _on_first_button_pressed() -> void:
-	#print("生存カード数:"+str(Card.get_instance_count()))
-	#board_snapshot = BoardSnapshot.capture(self)
-	#board_snapshot.save_to_file()
-	#print("hand")
-	#print(
-	#	CardVector.new(blue.hand.get_cards()[0], true).to_array()
-	#)
-	#print("board's vector")
-	#var bv: Array[float] = BoardVector.new(blue).to_array()
-	#print(str(bv.size())+"次ベクトル")
-	train_from_shots()
-	update_eval_label()
-
-
 ## shots の盤面記録で評価ネットワークを学習し、重みを保存する
 ##
 ## 勝者は shots/result.json（{"winner": "blue"} 形式）があればそれを、
@@ -553,15 +538,6 @@ func train_from_shots() -> void:
 			result["final_loss"],
 		]
 	)
-
-
-## ボタンを押していろんなトリガーや命令の挙動を確認
-func _on_second_button_pressed() -> void:
-	#assert(false, "第２未実装")
-	board_snapshot = BoardSnapshot.load_from_file(
-		"res://save/board_snapshot.json"
-	)
-	board_snapshot.restore(self)
 
 
 ## 決闘終了時に DuelManager から呼ばれる（CpuBatchへ委譲）
