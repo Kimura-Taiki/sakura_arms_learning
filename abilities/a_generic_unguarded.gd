@@ -2,14 +2,12 @@
 class_name GenericUnguarded
 extends OtherEffect
 const GER_TEXTURE := "generic_unguarded"
-var unguarded_card: Card
 
 ## 元となる付与カードの画像を持つ GenericUnguarded カードを生成
 static func create(source: Card) -> Card:
 	var new_card: Card = source.controller.new_card(GER_TEXTURE)
-	var ability := GenericUnguarded.new()
-	ability.unguarded_card = source
-	new_card.ability = ability
+	new_card.ability = GenericUnguarded.new()
+	new_card.target_card = source
 	new_card.texture = source.texture
 	return new_card
 
@@ -23,7 +21,7 @@ static func breakable_unguarded(
 	and unguarded.controller == de.damage_card.controller
 
 func name(card: Card, board: Board) -> String:
-	return unguarded_card.name(board)+"：隙の被弾"
+	return card.target_card.name(board)+"：隙の被弾"
 
 func default_name() -> String:
 	return "一般：隙の被弾"
@@ -31,11 +29,11 @@ func default_name() -> String:
 func effect(card: Card, board: Board):
 	var de: DamagedEvent = card.context.trigger_event
 	assert(
-		breakable_unguarded(de, unguarded_card),
+		breakable_unguarded(de, card.target_card),
 		"何故隙を伏せようとした"
 	)
-	unguarded_card.controller.move_sakura(
+	card.target_card.controller.move_sakura(
 		Faction.FSZ.FromCard, Faction.FSZ.Shadow, 99,
-		unguarded_card
+		card.target_card
 	)
-	unguarded_card.holder.add_discard(unguarded_card)
+	card.target_card.holder.add_discard(card.target_card)
