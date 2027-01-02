@@ -14,6 +14,9 @@ var shadow: int
 var blue: FactionSnapshot
 var red: FactionSnapshot
 
+## 使用中・攻撃中カード（Board.$Nest）のスナップショット
+var nest: Array[CardSnapshot] = []
+
 
 static func capture(board: Board) -> BoardSnapshot:
 	var snapshot := BoardSnapshot.new()
@@ -29,6 +32,8 @@ static func capture(board: Board) -> BoardSnapshot:
 
 	snapshot.blue = FactionSnapshot.capture(board.blue)
 	snapshot.red = FactionSnapshot.capture(board.red)
+	for card in board.nest.get_cards():
+		snapshot.nest.append(CardSnapshot.capture(card))
 
 	return snapshot
 
@@ -54,16 +59,19 @@ func restore(board: Board) -> void:
 	blue.restore(board.blue)
 	red.restore(board.red)
 
+	_restore_nest(board)
+
 	# 二段階目：全カードが揃ってからtarget_cardを結び直す
-	for faction_snapshot in [blue, red]:
-		for card_snapshot in faction_snapshot.all_card_snapshots():
-			if card_snapshot.target_id < 0:
-				continue
-			var card := board.card_creator.get_card(
-				card_snapshot.id
-			)
-			if card != null:
-				card_snapshot.relink_target(card, board)
+	var all_snapshots: Array[CardSnapshot] = []
+	all_snapshots.append_array(blue.all_card_snapshots())
+	all_snapshots.append_array(red.all_card_snapshots())
+	all_snapshots.append_array(nest)
+	for card_snapshot in all_snapshots:
+		if card_snapshot.target_id < 0:
+			continue
+		var card := board.card_creator.get_card(card_snapshot.id)
+		if card != null:
+			card_snapshot.relink_target(card, board)
 
 	# ターン情報
 	board.turn_player = _get_faction(board, turn_player)
@@ -73,6 +81,17 @@ func restore(board: Board) -> void:
 	board.end_button_change()
 	board.set_all(log_rows)
 	#board.add_log("盤面読込")
+
+
+## Nestの使用中・攻撃中カードを復元する
+func _restore_nest(board: Board) -> void:
+	for card in board.nest.get_cards():
+		card.get_parent().remove_child(card)
+		card.queue_free()
+	for card_snapshot in nest:
+		var faction := _get_faction(board, card_snapshot.controller)
+		var card := card_snapshot.new_restore_card(faction)
+		board.nest.add_card(card, card.zone)
 
 
 static func _get_faction(
@@ -87,6 +106,13 @@ static func _get_faction(
 		_:
 			assert(false, "ターンプレイヤーにWhiteは指定できません")
 			return board.blue
+
+
+func _nest_to_dict() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for card_snapshot in nest:
+		result.append(card_snapshot.to_dict())
+	return result
 
 
 ## スナップショット保存用ファイルを作成
@@ -152,6 +178,7 @@ func to_dict() -> Dictionary:
 		"shadow": shadow,
 		"blue": blue.to_dict(),
 		"red": red.to_dict(),
+		"nest": _nest_to_dict(),
 	}
 
 ## 辞書型を BoardSnapshot に
@@ -171,5 +198,7 @@ static func from_dict(data: Dictionary) -> BoardSnapshot:
 
 	snapshot.blue = FactionSnapshot.from_dict(data["blue"])
 	snapshot.red = FactionSnapshot.from_dict(data["red"])
+	for entry in data.get("nest", []):
+		snapshot.nest.append(CardSnapshot.from_dict(entry))
 
 	return snapshot
