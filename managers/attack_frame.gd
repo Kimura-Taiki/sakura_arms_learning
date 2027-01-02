@@ -14,6 +14,8 @@ enum Stage {
 	AfterReaction,
 	## 2回目のダメージ選択
 	DamageChoice,
+	## 実際のダメージ被弾
+	DamageReceive,
 	## 処理完了
 	Done,
 }

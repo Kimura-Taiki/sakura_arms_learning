@@ -34,6 +34,8 @@ func _run() -> void:
 				await _stage_after_reaction()
 			Stage.DamageChoice:
 				await _stage_damage_choice()
+			Stage.DamageReceive:
+				await _stage_damage_receive()
 
 ## 段階: 対応・ダメージ選択
 func _stage_reaction_choice() -> void:
@@ -177,6 +179,16 @@ func _get_reaction_choices() -> Array[Card]:
 			continue
 		reactions.append(c)
 	return reactions
+
+## 段階: 実際のダメージ被弾
+##
+## ダメージ誘発のトリガーとなり、主に隙伏せに使われる
+## 森羅判証の誘発や晴舞台のような単純ダメージとの統合の為に
+## 一部処理を DamageReceive へ独立させた
+func _stage_damage_receive() -> void:
+	var damage = frame.chosen as Damage
+	await DamageReceive.new(damage, board, frame.card).receive()
+	await frame.attack.after_damage(damage, frame.card, board)
 
 ## 実際にダメージを受ける処理
 ##
