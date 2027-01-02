@@ -32,7 +32,7 @@ project/assembly_name="桜花決闘盤面"
 
 [editor]
 
-run/main_run_args="-- --greedy-blue --weights-blue=ai/weights_3.json --weights-red=ai/weights_5.json --seed=42 --games=50 --timer"
+run/main_run_args="-- --greedy-vs-greedy --weights-blue=ai/weights_3.json --weights-red=ai/weights_5.json --seed=42 --games=1 --timer"
 
 [input]
 
