@@ -37,13 +37,17 @@ var chosen: Card
 
 ## 辞書化。StackSnapshot保存用
 ##
-## attackとダメージ群は保存せず、復元時に再生成する。
+## ダメージ群は保存せず、復元時に再生成する。
+## attackはcard.abilityと別物の事がある（全力化、攻撃トークン、
+## 基本行動、欺瞞の霧）ので、スクリプトの住所で保存する。
 ## reactable_funcsはCallableなので保存できず、復元時に移植する
 func to_dict() -> Dictionary:
 	return {
 		"stage": stage,
 		"card_id": card.id if card != null else -1,
 		"chosen_id": chosen.id if chosen != null else -1,
+		"attack_script": attack.get_script().resource_path \
+			if attack != null else "",
 		"stats": _stats_to_dict(),
 	}
 
@@ -71,7 +75,13 @@ static func from_dict(data: Dictionary, board: Board) -> AttackFrame:
 	var chosen_id := int(data["chosen_id"])
 	if chosen_id >= 0:
 		frame.chosen = board.card_creator.get_card(chosen_id)
-	frame.attack = frame.card.ability as Attack
+	var attack_script: String = data.get("attack_script", "")
+	if attack_script.is_empty() or attack_script == \
+			frame.card.ability.get_script().resource_path:
+		# 通常の攻撃札ではcard.abilityそのものを使う
+		frame.attack = frame.card.ability as Attack
+	else:
+		frame.attack = load(attack_script).new() as Attack
 	frame.stats = _stats_from_dict(data["stats"], frame, board)
 	frame._regenerate_damages()
 	return frame
