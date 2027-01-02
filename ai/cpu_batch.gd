@@ -95,6 +95,8 @@ func init_batch(new_board: Board) -> bool:
 		record = false
 	if batch_base_seed >= 0:
 		rng.seed = batch_base_seed + batch_index
+		# 山札シャッフル等の全体乱数も固定して再現可能にする
+		seed(batch_base_seed + batch_index)
 	# カード省略はCPU同士のときだけ。人間が参加する対局では
 	# 付与などの再描画が必要なので、静的変数を明示的に戻す
 	Board.card_omit = cpu_factions.size() == 2 and not force_card_view
