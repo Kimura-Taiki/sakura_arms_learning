@@ -153,6 +153,18 @@ func _restore_cards(
 		Board.profile_add("レストア add_card", Time.get_ticks_usec() - t0)
 
 
+## 全ゾーンのカードスナップショット一覧
+func all_card_snapshots() -> Array[CardSnapshot]:
+	var result: Array[CardSnapshot] = []
+	result.append_array(library)
+	result.append_array(hand)
+	result.append_array(ultimate)
+	result.append_array(discard)
+	result.append_array(played)
+	result.append_array(enchant)
+	return result
+
+
 ## FactionSnapshot を辞書型に
 ##
 ## from_dict と同期を取るように

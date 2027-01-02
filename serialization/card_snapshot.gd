@@ -86,9 +86,17 @@ func restore(card: Card, board: Board) -> void:
 
 	if not ability_script.is_empty():
 		card.ability = load(ability_script).new() as Ability
+	# target_cardの結び直しは、全カード復元後に
+	# BoardSnapshot.restoreから relink_target で行う
+
+## target_cardをIDで結び直す
+##
+## 全カードが復元されてID辞書に登録された後で呼ぶ。
+## 復元順序に依存しない為の二段階目
+func relink_target(card: Card, board: Board) -> void:
 	if target_id >= 0:
-		# 対象がまだ復元されていない場合はnullのままになる
 		card.target_card = board.card_creator.get_card(target_id)
+
 
 ## JSON用の dict 型を作る
 func to_dict() -> Dictionary:
