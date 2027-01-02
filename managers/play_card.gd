@@ -1,6 +1,8 @@
 class_name PlayCard
 extends Node
 var physical_card: Card
+## physical_cardのID。盤面復元で実体が作り直されても追える
+var physical_id: int = -1
 var effect_card: Card
 var board: Board
 var reacted_card: Card
@@ -19,6 +21,7 @@ func play(
 	if new_effect_card.controller.terminal:
 		return
 	physical_card = new_physical_card
+	physical_id = new_physical_card.id
 	effect_card = new_effect_card.copy()
 	effect_card.hide()
 	board = new_board
@@ -47,7 +50,7 @@ func play(
 		ctx = reacting_context()
 	effect_card.context = ctx
 	await effect_card.effect(board)
-	board.nest.finish_card(physical_card)
+	board.nest.finish_card_by_id(physical_id)
 	effect_card.context = null
 	effect_card.controller.hand_arrange_cards()
 	effect_card.queue_free()
