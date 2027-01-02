@@ -34,8 +34,8 @@ func finish_card(card: Card):
 	if card.is_ultimate(card.controller.board):
 		card.usage = Card.UsageState.Devoted
 		card.holder.add_ultimate(card, true)
-		return
-	card.holder.add_played(card)
+	else:
+		card.holder.add_played(card)
 	if get_cards().is_empty():
 		hide()
 
