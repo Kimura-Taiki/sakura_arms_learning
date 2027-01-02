@@ -19,8 +19,11 @@ enum Stage {
 }
 
 var stage: Stage = Stage.ReactionChoice
+## 実際に解決する攻撃を示す Ability
 var attack: Attack
+## root に現物を持つ選択肢として選ばれた Card
 var card: Card
+## 実際の攻撃の性能。主に対応や残存効果で修正される
 var stats: AttackStats
 ## 初回の被弾対応で生成されたダメージ群
 var first_damages: Array[Card] = []

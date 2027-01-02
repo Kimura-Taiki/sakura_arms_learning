@@ -1,15 +1,22 @@
-class_name AttackExecute
-extends Node
+# 34567890123456789012345678901234567890123456789012345678901234567890
+
 ## 攻撃処理の段階機械。
 ##
 ## 状態はAttackFrameに集め、段階enumで進める。
 ## 選択待ちの境界で止まれる形にしておくことで、
 ## 将来のStackSnapshot保存・分岐探索に繋げる。
+class_name AttackExecute
+extends Node
+const Actual = Ability.Actual
+const FCZ = Faction.FCZ
+const Stage = AttackFrame.Stage
 var board: Board
 var frame: AttackFrame
 
 func execute(
-	new_attack: Attack, new_card: Card, new_board: Board
+	new_attack: Attack,
+	new_card: Card,
+	new_board: Board
 ) -> void:
 	board = new_board
 	frame = AttackFrame.new()
@@ -19,13 +26,13 @@ func execute(
 
 ## 段階機械の本体。Doneになるまで段階を進める
 func _run() -> void:
-	while frame.stage != AttackFrame.Stage.Done:
+	while frame.stage != Stage.Done:
 		match frame.stage:
-			AttackFrame.Stage.ReactionChoice:
+			Stage.ReactionChoice:
 				await _stage_reaction_choice()
-			AttackFrame.Stage.AfterReaction:
+			Stage.AfterReaction:
 				await _stage_after_reaction()
-			AttackFrame.Stage.DamageChoice:
+			Stage.DamageChoice:
 				await _stage_damage_choice()
 
 ## 段階: 対応・ダメージ選択
@@ -33,7 +40,7 @@ func _stage_reaction_choice() -> void:
 	_apply_modifiers(_modifiers())
 	if not frame.attack.in_appropriate_range(frame.card, board):
 		board.add_log("適正距離から逸脱した為に攻撃失敗")
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	_add_attack_log()
 	frame.first_damages = frame.stats.get_damage_choices(
@@ -42,13 +49,13 @@ func _stage_reaction_choice() -> void:
 	if frame.first_damages.is_empty():
 		board.add_log("ダメージが消滅した為に攻撃失敗")
 		_destroy_options()
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	var cards = frame.first_damages + _get_reaction_choices()
 	var choiced_card: Card = await board.choice_card(
 		cards, frame.card.controller.opposite,
 		func(c: Card):
-			if c.actual(board) == Ability.Actual.Damage:
+			if c.actual(board) == Actual.Damage:
 				await _receive_damage(c)
 			else:
 				await PlayCard.new().play(
@@ -61,13 +68,13 @@ func _stage_reaction_choice() -> void:
 					await _receive_damage(frame.first_damages[0])
 	)
 	_add_react_log(choiced_card, cards)
-	if choiced_card.actual(board) == Ability.Actual.Damage:
+	if choiced_card.actual(board) == Actual.Damage:
 		await _receive_damage(choiced_card)
 		_destroy_options()
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	frame.chosen = choiced_card
-	frame.stage = AttackFrame.Stage.AfterReaction
+	frame.stage = Stage.AfterReaction
 
 ## 段階: 対応解決と攻撃継続判定
 func _stage_after_reaction() -> void:
@@ -83,14 +90,14 @@ func _stage_after_reaction() -> void:
 	if choiced_card.cancelable(board, frame.card):
 		board.add_log("打ち消された為に攻撃失敗")
 		_destroy_options()
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	_apply_modifiers(_modifiers(choiced_card))
 	if not frame.attack.unavoidable(frame.card, board) and \
 			not frame.attack.in_appropriate_range(frame.card, board):
 		board.add_log("適正距離から逸脱した為に攻撃失敗")
 		_destroy_options()
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	frame.second_damages = frame.stats.get_damage_choices(
 		frame.card.controller.opposite
@@ -98,7 +105,7 @@ func _stage_after_reaction() -> void:
 	if frame.second_damages.is_empty():
 		board.add_log("ダメージが消滅した為に攻撃失敗")
 		_destroy_options()
-		frame.stage = AttackFrame.Stage.Done
+		frame.stage = Stage.Done
 		return
 	frame.stage = AttackFrame.Stage.DamageChoice
 
@@ -109,7 +116,7 @@ func _stage_damage_choice() -> void:
 		func(c: Card): await _receive_damage(c)
 	)
 	_add_react_log(choiced_card, frame.second_damages)
-	if choiced_card.actual(board) != Ability.Actual.Damage:
+	if choiced_card.actual(board) != Actual.Damage:
 		assert(false, "Damage 以外がここに来る筈はない")
 	await _receive_damage(choiced_card)
 	_destroy_options()
@@ -138,7 +145,8 @@ func execute_temporary(
 
 func _add_attack_log():
 	board.add_log(
-		frame.card.controller_name+"の"+"『"+frame.card.name(board)+
+		frame.card.controller_name+"の"+\
+		"『"+frame.card.name(board)+
 		"』からの攻撃『"+str(frame.stats.aura_damage)+"/"+
 		str(frame.stats.life_damage)+", "+
 		str(frame.stats.appropriate_range[0])+"-"+
@@ -153,13 +161,14 @@ func _add_react_log(choiced: Card, options: Array[Card]):
 	for option in options:
 		board.add_log(" - 『"+option.name(board)+"』")
 
+# 
 func _get_reaction_choices() -> Array[Card]:
 	if frame.card.context.as_reaction:
 		return []
 	var reactions: Array[Card] = []
 	for c in \
-	frame.card.controller.get_cards(Faction.FCZ.EnemyHand)+ \
-	frame.card.controller.get_cards(Faction.FCZ.EnemyUltimate):
+	frame.card.controller.get_cards(FCZ.EnemyHand)+ \
+	frame.card.controller.get_cards(FCZ.EnemyUltimate):
 		if c.controller.terminal:
 			continue
 		if c.sub_type(board) != Ability.SubType.Reaction:

@@ -1,3 +1,6 @@
+## 攻撃が持つ実際の内部属性
+##
+## 主に対応や残存効果で修正される際に変更される
 class_name AttackStats
 extends RefCounted
 #const AURA_DAMAGE_SCENE := preload(
