@@ -39,17 +39,14 @@ func _run() -> void:
 func _stage_reaction_choice() -> void:
 	_apply_modifiers(_modifiers())
 	if not frame.attack.in_appropriate_range(frame.card, board):
-		board.add_log("適正距離から逸脱した為に攻撃失敗")
-		frame.stage = Stage.Done
+		_finish("適正距離から逸脱した為に攻撃失敗")
 		return
 	_add_attack_log()
 	frame.first_damages = frame.stats.get_damage_choices(
 		frame.card.controller.opposite
 	)
 	if frame.first_damages.is_empty():
-		board.add_log("ダメージが消滅した為に攻撃失敗")
-		_destroy_options()
-		frame.stage = Stage.Done
+		_finish("ダメージが消滅した為に攻撃失敗")
 		return
 	var cards = frame.first_damages + _get_reaction_choices()
 	var choiced_card: Card = await board.choice_card(
@@ -70,8 +67,7 @@ func _stage_reaction_choice() -> void:
 	_add_react_log(choiced_card, cards)
 	if choiced_card.actual(board) == Actual.Damage:
 		await _receive_damage(choiced_card)
-		_destroy_options()
-		frame.stage = Stage.Done
+		_finish()
 		return
 	frame.chosen = choiced_card
 	frame.stage = Stage.AfterReaction
@@ -88,24 +84,18 @@ func _stage_after_reaction() -> void:
 		frame.card,
 	)
 	if choiced_card.cancelable(board, frame.card):
-		board.add_log("打ち消された為に攻撃失敗")
-		_destroy_options()
-		frame.stage = Stage.Done
+		_finish("打ち消された為に攻撃失敗")
 		return
 	_apply_modifiers(_modifiers(choiced_card))
 	if not frame.attack.unavoidable(frame.card, board) and \
 			not frame.attack.in_appropriate_range(frame.card, board):
-		board.add_log("適正距離から逸脱した為に攻撃失敗")
-		_destroy_options()
-		frame.stage = Stage.Done
+		_finish("適正距離から逸脱した為に攻撃失敗")
 		return
 	frame.second_damages = frame.stats.get_damage_choices(
 		frame.card.controller.opposite
 	)
 	if frame.second_damages.is_empty():
-		board.add_log("ダメージが消滅した為に攻撃失敗")
-		_destroy_options()
-		frame.stage = Stage.Done
+		_finish("ダメージが消滅した為に攻撃失敗")
 		return
 	frame.stage = AttackFrame.Stage.DamageChoice
 
@@ -119,8 +109,7 @@ func _stage_damage_choice() -> void:
 	if choiced_card.actual(board) != Actual.Damage:
 		assert(false, "Damage 以外がここに来る筈はない")
 	await _receive_damage(choiced_card)
-	_destroy_options()
-	frame.stage = AttackFrame.Stage.Done
+	_finish()
 
 func execute_temporary(
 	textures: Array[String], source: Card, new_board: Board
@@ -243,6 +232,14 @@ func _modifiers(reacting_card: Card = null) -> Array[Modifier]:
 	if reacting_card != null:
 		ms.append_array(reacting_card.reacting_modifiers(board))
 	return ms
+
+## 攻撃処理の終了。ログと後片付けをしてDoneへ移る
+func _finish(message: String = "") -> void:
+	if not message.is_empty():
+		board.add_log(message)
+	_destroy_options()
+	frame.stage = Stage.Done
+
 
 ## 生成した選択肢群候補を根こそぎ抹消するデストラクター
 func _destroy_options():
