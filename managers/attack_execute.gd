@@ -71,6 +71,7 @@ func _stage_reaction_choice() -> void:
 	)
 	_add_react_log(choiced_card, cards)
 	frame.chosen = choiced_card
+	board.add_pseudo(choiced_card)
 	if choiced_card.actual(board) == Actual.Damage:
 		frame.stage = Stage.DamageReceive
 		return
@@ -118,6 +119,7 @@ func _stage_damage_choice() -> void:
 	if choiced_card.actual(board) != Actual.Damage:
 		assert(false, "Damage 以外がここに来る筈はない")
 	frame.chosen = choiced_card
+	board.add_pseudo(choiced_card)
 	frame.stage = Stage.DamageReceive
 
 func execute_temporary(
@@ -222,4 +224,5 @@ func _finish(message: String = "") -> void:
 ## 生成した選択肢群候補を根こそぎ抹消するデストラクター
 func _destroy_options():
 	for d in frame.first_damages + frame.second_damages:
+		board.remove_pseudo(d)
 		d.queue_free()

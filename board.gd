@@ -207,6 +207,28 @@ func set_all(new_rows: Array[String]) -> void:
 		return
 	$Log.set_all(new_rows)
 
+## 盤面に影響しないが保存が要る擬似カードの置き場
+##
+## AttackFrame.chosen等、表沙汰にできないカードを保持する。
+## BoardSnapshotの捕捉対象に含まれる
+var pseudo_cards: Array[Card] = []
+
+func add_pseudo(card: Card) -> void:
+	if card not in pseudo_cards:
+		pseudo_cards.append(card)
+	card.zone = Card.Zone.Pseudo
+
+func remove_pseudo(card: Card) -> void:
+	pseudo_cards.erase(card)
+
+func get_pseudo_cards() -> Array[Card]:
+	var result: Array[Card] = []
+	for card in pseudo_cards:
+		if is_instance_valid(card):
+			result.append(card)
+	return result
+
+
 func add_nest(card: Card):
 	var old_zone_name := card.zone_name
 	var zone := Card.Zone.Attacking \
