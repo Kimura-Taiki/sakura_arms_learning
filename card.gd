@@ -46,6 +46,11 @@ var opposite: Faction:
 	get:
 		return controller.opposite
 @export var root: Card
+## 効果の対象カード。一般選択肢が発生源カードを指すのに使う
+##
+## root（現物カード）とは別物。Abilityに属性を持たせない為に
+## 参照はCard側に置く
+var target_card: Card
 @export var darkened: bool = false:
 	set(value):
 		var t0 := Time.get_ticks_usec()
@@ -164,6 +169,7 @@ func copy_without_id() -> Card:
 	Board.profile_add("Card duplicate", Time.get_ticks_usec() - t0)
 	dpl.ability = self.ability
 	dpl.root = root
+	dpl.target_card = target_card
 	dpl.holder = holder
 	dpl.controller = controller
 	if controller != null:
@@ -194,6 +200,7 @@ func copy_light() -> Card:
 	dpl.seed = seed
 	dpl.has_reaped = has_reaped
 	dpl.root = root
+	dpl.target_card = target_card
 	dpl.holder = holder
 	dpl.controller = controller
 	if context is Context:
