@@ -17,18 +17,20 @@ func add_card(card: Card, zone: Card.Zone):
 	arrange_cards()
 	show()
 
+## IDでNestのカードを終了させる
+##
+## 盤面復元でNestのカードが作り直されると、呼び出し側の
+## 参照は解放済みの古い実体を指す。参照ではなくIDで受ける
+func finish_card_by_id(card_id: int):
+	for nest_card in get_cards():
+		if nest_card.id == card_id:
+			finish_card(nest_card)
+			return
+
+
 func finish_card(card: Card):
 	if not has_card(card):
-		# 盤面復元でNestのカードが作り直されると、呼び出し側の
-		# 参照は古い実体を指す。IDで現在の実体を探し直す
-		var found: Card = null
-		for nest_card in get_cards():
-			if nest_card.id == card.id:
-				found = nest_card
-				break
-		if found == null:
-			return
-		card = found
+		return
 	if card.is_ultimate(card.controller.board):
 		card.usage = Card.UsageState.Devoted
 		card.holder.add_ultimate(card, true)
