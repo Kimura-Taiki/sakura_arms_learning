@@ -64,14 +64,7 @@ enum Phase {
 ## 現在のフェイズ状況
 var phase: Phase
 ## 評価器。Overlordが所有し、配備時に渡される
-## 評価器。所有者はOverlordで、_enter_treeで渡される
-##
-## Board単体実行等で渡されていない場合は遅延生成する
-var evaluator: Evaluator:
-	get:
-		if evaluator == null:
-			evaluator = Evaluator.new()
-		return evaluator
+var evaluator: Evaluator
 ## 評価表示の更新要求。実際に計算するのは評価器側
 signal eval_update_requested
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
@@ -191,6 +184,8 @@ static func print_profile() -> void:
 ## カード省略フラグ。CPU同士戦ではGUIを見る人がいないため、
 ## Cardの表示処理と複製を略化する（--card-viewで無効化）
 static var card_omit: bool = false
+## --stack-snapshot-check: 選択直前で保存・即復元して続行する検証
+static var stack_snapshot_check: bool = false
 
 ## ログ操作を行うか。CPU同士の連戦で記録もしない場合は
 ## CpuBatch が false にして、ログ操作を全て省略する

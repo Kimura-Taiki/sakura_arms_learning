@@ -53,6 +53,7 @@ func _stage_reaction_choice() -> void:
 	if frame.first_damages.is_empty():
 		_finish("ダメージが消滅した為に攻撃失敗")
 		return
+	_snapshot_check()
 	var cards = frame.first_damages + _get_reaction_choices()
 	var choiced_card: Card = await board.choice_card(
 		cards, frame.card.controller.opposite,
@@ -76,6 +77,19 @@ func _stage_reaction_choice() -> void:
 		frame.stage = Stage.DamageReceive
 		return
 	frame.stage = Stage.AfterReaction
+
+## 2b検証: 選択直前で盤面とフレームを保存し、即復元して続行する
+##
+## --stack-snapshot-check のときだけ動く。復元後に通常通り
+## 進んで同じ結果になるかを見るための経路
+func _snapshot_check() -> void:
+	if not Board.stack_snapshot_check:
+		return
+	var board_snapshot := BoardSnapshot.capture(board)
+	var frame_dict := frame.to_dict()
+	board_snapshot.restore(board)
+	frame = AttackFrame.from_dict(frame_dict, board)
+
 
 ## 段階: 対応解決と攻撃継続判定
 func _stage_after_reaction() -> void:
@@ -111,6 +125,7 @@ func _stage_after_reaction() -> void:
 
 ## 段階: 2回目のダメージ選択
 func _stage_damage_choice() -> void:
+	_snapshot_check()
 	var choiced_card: Card = await board.choice_card(
 		frame.second_damages, frame.card.controller.opposite,
 		func(c: Card): await _receive_damage(c)
