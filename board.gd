@@ -64,7 +64,14 @@ enum Phase {
 ## 現在のフェイズ状況
 var phase: Phase
 ## 評価器。Overlordが所有し、配備時に渡される
-var evaluator: Evaluator
+## 評価器。所有者はOverlordで、_enter_treeで渡される
+##
+## Board単体実行等で渡されていない場合は遅延生成する
+var evaluator: Evaluator:
+	get:
+		if evaluator == null:
+			evaluator = Evaluator.new()
+		return evaluator
 ## 評価表示の更新要求。実際に計算するのは評価器側
 signal eval_update_requested
 ## メインフェイズ終了用信号。当座 board 側でこれを持つ
