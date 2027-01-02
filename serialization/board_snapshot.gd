@@ -17,6 +17,9 @@ var red: FactionSnapshot
 ## 使用中・攻撃中カード（Board.$Nest）のスナップショット
 var nest: Array[CardSnapshot] = []
 
+## 擬似カード（Board.pseudo_cards）のスナップショット
+var pseudo: Array[CardSnapshot] = []
+
 
 static func capture(board: Board) -> BoardSnapshot:
 	var snapshot := BoardSnapshot.new()
@@ -34,6 +37,8 @@ static func capture(board: Board) -> BoardSnapshot:
 	snapshot.red = FactionSnapshot.capture(board.red)
 	for card in board.nest.get_cards():
 		snapshot.nest.append(CardSnapshot.capture(card))
+	for card in board.get_pseudo_cards():
+		snapshot.pseudo.append(CardSnapshot.capture(card))
 
 	return snapshot
 
@@ -60,12 +65,14 @@ func restore(board: Board) -> void:
 	red.restore(board.red)
 
 	_restore_nest(board)
+	_restore_pseudo(board)
 
 	# 二段階目：全カードが揃ってからtarget_cardを結び直す
 	var all_snapshots: Array[CardSnapshot] = []
 	all_snapshots.append_array(blue.all_card_snapshots())
 	all_snapshots.append_array(red.all_card_snapshots())
 	all_snapshots.append_array(nest)
+	all_snapshots.append_array(pseudo)
 	for card_snapshot in all_snapshots:
 		if card_snapshot.target_id < 0:
 			continue
@@ -94,6 +101,17 @@ func _restore_nest(board: Board) -> void:
 		board.nest.add_card(card, card.zone)
 
 
+## 擬似カードを復元する
+func _restore_pseudo(board: Board) -> void:
+	for card in board.get_pseudo_cards():
+		card.queue_free()
+	board.pseudo_cards.clear()
+	for card_snapshot in pseudo:
+		var faction := _get_faction(board, card_snapshot.controller)
+		var card := card_snapshot.new_restore_card(faction)
+		board.add_pseudo(card)
+
+
 static func _get_faction(
 	board: Board,
 	color: Faction.FactionColor
@@ -111,6 +129,13 @@ static func _get_faction(
 func _nest_to_dict() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for card_snapshot in nest:
+		result.append(card_snapshot.to_dict())
+	return result
+
+
+func _pseudo_to_dict() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for card_snapshot in pseudo:
 		result.append(card_snapshot.to_dict())
 	return result
 
@@ -179,6 +204,7 @@ func to_dict() -> Dictionary:
 		"blue": blue.to_dict(),
 		"red": red.to_dict(),
 		"nest": _nest_to_dict(),
+		"pseudo": _pseudo_to_dict(),
 	}
 
 ## 辞書型を BoardSnapshot に
@@ -200,5 +226,7 @@ static func from_dict(data: Dictionary) -> BoardSnapshot:
 	snapshot.red = FactionSnapshot.from_dict(data["red"])
 	for entry in data.get("nest", []):
 		snapshot.nest.append(CardSnapshot.from_dict(entry))
+	for entry in data.get("pseudo", []):
+		snapshot.pseudo.append(CardSnapshot.from_dict(entry))
 
 	return snapshot

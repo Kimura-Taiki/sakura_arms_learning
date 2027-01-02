@@ -26,6 +26,11 @@ var ability_script: String = ""
 ## Card.target_cardのID。対象が無いカードでは-1
 var target_id: int = -1
 
+## Damage固有属性。Damageでないカードでは空・0・false
+var damage_scene: String = ""
+var damage_value: int = 0
+var by_reshuffle: bool = false
+
 
 ## Card実体からスナップショットを作成する
 static func capture(card: Card) -> CardSnapshot:
@@ -52,6 +57,10 @@ static func capture(card: Card) -> CardSnapshot:
 		snapshot.ability_script = script_path
 	if card.target_card != null:
 		snapshot.target_id = card.target_card.id
+	if card is Damage:
+		snapshot.damage_scene = card.scene_file_path
+		snapshot.damage_value = card.value
+		snapshot.by_reshuffle = card.by_reshuffle
 
 	return snapshot
 
@@ -60,7 +69,14 @@ static func capture(card: Card) -> CardSnapshot:
 func new_restore_card(faction: Faction) -> Card:
 	#var card := CARD_SCENE.instantiate() as Card
 	#restore(card, board)
-	var card := faction.new_card(texture)
+	var card: Card
+	if damage_scene.is_empty():
+		card = faction.new_card(texture)
+	else:
+		card = faction.board.card_creator.new_damage(
+			damage_scene, damage_value, faction
+		)
+		card.by_reshuffle = by_reshuffle
 	restore(card, faction.board)
 	if id >= 0:
 		faction.board.card_creator.register_restored(card, id)
@@ -113,6 +129,9 @@ func to_dict() -> Dictionary:
 		"sealed": _sealed_to_dict(),
 		"ability_script": ability_script,
 		"target_id": target_id,
+		"damage_scene": damage_scene,
+		"damage_value": damage_value,
+		"by_reshuffle": by_reshuffle,
 	}
 
 
@@ -138,6 +157,9 @@ static func from_dict(data: Dictionary) -> CardSnapshot:
 
 	snapshot.ability_script = data.get("ability_script", "")
 	snapshot.target_id = int(data.get("target_id", -1))
+	snapshot.damage_scene = data.get("damage_scene", "")
+	snapshot.damage_value = int(data.get("damage_value", 0))
+	snapshot.by_reshuffle = data.get("by_reshuffle", false)
 
 	return snapshot
 

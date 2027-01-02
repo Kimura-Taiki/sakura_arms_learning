@@ -8,7 +8,7 @@ var ability: Variant = preload(
 enum Zone {
 	Library, Played, Discard, Enchant, Hand,
 	Ultimate, Additional, Sealed, Playing,
-	Attacking, Outside,
+	Attacking, Outside, Pseudo,
 }
 const ZONE_NAME_MAP: Dictionary[Zone, String] = {
 	Zone.Library: "＜山札＞",
@@ -21,6 +21,7 @@ const ZONE_NAME_MAP: Dictionary[Zone, String] = {
 	Zone.Sealed: "＜封印＞",
 	Zone.Playing: "＜使用中＞",
 	Zone.Attacking: "＜攻撃中＞",
+	Zone.Pseudo: "＜擬似＞",
 	Zone.Outside: "＜ゲーム外＞",
 }
 @export var zone: Zone = Zone.Hand
