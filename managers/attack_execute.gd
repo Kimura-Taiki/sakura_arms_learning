@@ -39,7 +39,10 @@ func _run() -> void:
 
 ## 段階: 対応・ダメージ選択
 func _stage_reaction_choice() -> void:
-	_apply_modifiers(_modifiers())
+	frame.stats = frame.attack.stats(frame.card, board)
+	Modifier.apply_all(
+		frame.stats, Modifier.collect(board, frame.card), board
+	)
 	if not frame.attack.in_appropriate_range(frame.card, board):
 		_finish("適正距離から逸脱した為に攻撃失敗")
 		return
@@ -87,7 +90,12 @@ func _stage_after_reaction() -> void:
 	if choiced_card.cancelable(board, frame.card):
 		_finish("打ち消された為に攻撃失敗")
 		return
-	_apply_modifiers(_modifiers(choiced_card))
+	frame.stats = frame.attack.stats(frame.card, board)
+	Modifier.apply_all(
+		frame.stats,
+		Modifier.collect(board, frame.card, choiced_card),
+		board
+	)
 	if not frame.attack.unavoidable(frame.card, board) and \
 			not frame.attack.in_appropriate_range(frame.card, board):
 		_finish("適正距離から逸脱した為に攻撃失敗")
@@ -202,48 +210,6 @@ func _receive_damage(damage: Card):
 	#	card, damage,
 	#))
 	await frame.attack.after_damage(damage, frame.card, board)
-
-func _overcome_modifier() -> Modifier:
-	var modifier := Modifier.new(
-		frame.card, 7, _overcome_pipe
-	)
-	return modifier
-
-func _overcome_pipe(
-	v: AttackStats, r: AttackStats, c: Card, b: Board,
-):
-	if r.aura_damage > 5 and not r.overcome:
-		v.aura_damage = 5
-
-func _apply_modifiers(
-	modifiers: Array[Modifier],
-) -> void:
-	frame.stats = frame.attack.stats(frame.card, board)
-	modifiers.sort_custom(func(a: Modifier, b: Modifier) -> bool:
-		return a.priority < b.priority
-	)
-	var reference := frame.stats.copy()
-	var priority: int = 0
-	for modifier in modifiers:
-		if modifier.priority != priority:
-			reference = frame.stats.copy()
-			priority = modifier.priority
-		modifier.apply(frame.stats, reference, board)
-	# ダメージは負にならない。患い・苦ノ外套等で
-	# 0未満になった場合は0として扱う
-	frame.stats.aura_damage = maxi(0, frame.stats.aura_damage)
-	frame.stats.life_damage = maxi(0, frame.stats.life_damage)
-
-func _modifiers(reacting_card: Card = null) -> Array[Modifier]:
-	var ms: Array[Modifier] = []
-	for f in board.factions:
-		for c in f.enchant.get_cards():
-			ms.append_array(c.ongoing_modifiers(board))
-			ms.append_array(c.devoted_modifiers(board))
-	ms.append(_overcome_modifier())
-	if reacting_card != null:
-		ms.append_array(reacting_card.reacting_modifiers(board))
-	return ms
 
 ## 攻撃処理の終了。ログと後片付けをしてDoneへ移る
 func _finish(message: String = "") -> void:
