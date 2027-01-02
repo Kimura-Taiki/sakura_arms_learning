@@ -45,3 +45,54 @@ func apply(
 	board: Board
 ) -> void:
 	pipe.call(variable, ref, source, board)
+
+
+## 盤面から攻撃数値修正を集める
+##
+## 両陣営の付与の常在・使用済修正、超克、対応修正
+static func collect(
+	board: Board, card: Card, reacting_card: Card = null
+) -> Array[Modifier]:
+	var ms: Array[Modifier] = []
+	for f in board.factions:
+		for c in f.enchant.get_cards():
+			ms.append_array(c.ongoing_modifiers(board))
+			ms.append_array(c.devoted_modifiers(board))
+	ms.append(_overcome(card))
+	if reacting_card != null:
+		ms.append_array(reacting_card.reacting_modifiers(board))
+	return ms
+
+
+## 超克の修正。オーラダメージは5まで
+static func _overcome(card: Card) -> Modifier:
+	return Modifier.new(card, 7, _overcome_pipe)
+
+
+static func _overcome_pipe(
+	v: AttackStats, r: AttackStats, c: Card, b: Board,
+):
+	if r.aura_damage > 5 and not r.overcome:
+		v.aura_damage = 5
+
+
+## 修正群を優先度順にstatsへ適用する
+static func apply_all(
+	stats: AttackStats,
+	modifiers: Array[Modifier],
+	board: Board
+) -> void:
+	modifiers.sort_custom(func(a: Modifier, b: Modifier) -> bool:
+		return a.priority < b.priority
+	)
+	var reference := stats.copy()
+	var priority: int = 0
+	for modifier in modifiers:
+		if modifier.priority != priority:
+			reference = stats.copy()
+			priority = modifier.priority
+		modifier.apply(stats, reference, board)
+	# ダメージは負にならない。患い・苦ノ外套等で
+	# 0未満になった場合は0として扱う
+	stats.aura_damage = maxi(0, stats.aura_damage)
+	stats.life_damage = maxi(0, stats.life_damage)
