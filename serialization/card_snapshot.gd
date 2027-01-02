@@ -17,6 +17,15 @@ var has_reaped: bool
 ## Card.sealed に格納されたカードの識別子
 var sealed: Array[SealedCard] = []
 
+## Abilityのスクリプト住所。textureと対応する通常カードでは空
+##
+## 一般選択肢のように画像と能力が乖離するカードだけ、
+## 例外として住所を保存する
+var ability_script: String = ""
+
+## Card.target_cardのID。対象が無いカードでは-1
+var target_id: int = -1
+
 
 ## Card実体からスナップショットを作成する
 static func capture(card: Card) -> CardSnapshot:
@@ -36,6 +45,13 @@ static func capture(card: Card) -> CardSnapshot:
 		snapshot.sealed.append(SealedCard.new(
 			sealed_card.faction_color, sealed_card.texture
 		))
+
+	var script_path: String = \
+		card.ability.get_script().resource_path
+	if script_path != "res://abilities/a_"+card.texture+".gd":
+		snapshot.ability_script = script_path
+	if card.target_card != null:
+		snapshot.target_id = card.target_card.id
 
 	return snapshot
 
@@ -68,6 +84,12 @@ func restore(card: Card, board: Board) -> void:
 			sealed_card.faction_color, sealed_card.texture
 		))
 
+	if not ability_script.is_empty():
+		card.ability = load(ability_script).new() as Ability
+	if target_id >= 0:
+		# 対象がまだ復元されていない場合はnullのままになる
+		card.target_card = board.card_creator.get_card(target_id)
+
 ## JSON用の dict 型を作る
 func to_dict() -> Dictionary:
 	return {
@@ -81,6 +103,8 @@ func to_dict() -> Dictionary:
 		"sakura": sakura,
 		"has_reaped": has_reaped,
 		"sealed": _sealed_to_dict(),
+		"ability_script": ability_script,
+		"target_id": target_id,
 	}
 
 
@@ -103,6 +127,9 @@ static func from_dict(data: Dictionary) -> CardSnapshot:
 			entry["faction_color"] as Faction.FactionColor,
 			entry["texture"]
 		))
+
+	snapshot.ability_script = data.get("ability_script", "")
+	snapshot.target_id = int(data.get("target_id", -1))
 
 	return snapshot
 
