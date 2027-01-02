@@ -75,8 +75,7 @@ func init_batch(new_board: Board) -> bool:
 		elif arg == "--record":
 			record_arg = true
 		elif arg == "--stack-snapshot-check":
-			pass
-			#Board.stack_snapshot_check = true
+			Board.stack_snapshot_check = true
 		elif arg == "--card-view":
 			Board.card_omit = false
 			force_card_view = true

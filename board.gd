@@ -191,6 +191,8 @@ static func print_profile() -> void:
 ## カード省略フラグ。CPU同士戦ではGUIを見る人がいないため、
 ## Cardの表示処理と複製を略化する（--card-viewで無効化）
 static var card_omit: bool = false
+## --stack-snapshot-check: 選択直前で保存・即復元して続行する検証
+static var stack_snapshot_check: bool = false
 
 ## ログ操作を行うか。CPU同士の連戦で記録もしない場合は
 ## CpuBatch が false にして、ログ操作を全て省略する
