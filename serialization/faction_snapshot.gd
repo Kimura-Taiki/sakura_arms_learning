@@ -150,6 +150,8 @@ func _restore_cards(
 		Board.profile_add("レストア new_restore_card", Time.get_ticks_usec() - t0)
 		t0 = Time.get_ticks_usec()
 		add_card.call(card)
+		# Pile.add_cardがdarkenedを上書きするので、配置後に戻す
+		card.darkened = snapshot.darkened
 		Board.profile_add("レストア add_card", Time.get_ticks_usec() - t0)
 
 
