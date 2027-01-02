@@ -82,21 +82,21 @@ static func _stats_from_dict(
 ) -> AttackStats:
 	if data.is_empty():
 		return null
-	var stats := AttackStats.new()
-	stats.controller = board.get_faction(
+	var restored := AttackStats.new()
+	restored.controller = board.get_faction(
 		data["controller"] as Faction.FactionColor
 	)
-	stats.appropriate_range.assign(data["appropriate_range"])
-	stats.auraless = data["auraless"]
-	stats.aura_damage = data["aura_damage"]
-	stats.overcome = data["overcome"]
-	stats.lifeless = data["lifeless"]
-	stats.life_damage = data["life_damage"]
+	restored.appropriate_range.assign(data["appropriate_range"])
+	restored.auraless = data["auraless"]
+	restored.aura_damage = data["aura_damage"]
+	restored.overcome = data["overcome"]
+	restored.lifeless = data["lifeless"]
+	restored.life_damage = data["life_damage"]
 	# reactable_funcsは保存できないので、作り直して移植する。
 	# 数値は修正適用後の保存値を使う
 	var fresh := frame.attack.stats(frame.card, board)
-	stats.reactable_funcs = fresh.reactable_funcs.duplicate()
-	return stats
+	restored.reactable_funcs = fresh.reactable_funcs.duplicate()
+	return restored
 
 
 ## ダメージ群は保存しないので、statsから再生成する
