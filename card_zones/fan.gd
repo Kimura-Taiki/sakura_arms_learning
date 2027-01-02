@@ -13,7 +13,7 @@ var pile: Pile:
 func get_cards() -> Array[Card]:
 	return $Pile.get_cards()
 
-func add_card(card: Card, zone: Card.Zone, dkd: bool = false):
+func add_card(card: Card, zone: Card.Zone, dkd: Variant = null):
 	pile.add_card(card, zone, dkd)
 	if Board.card_omit:
 		return

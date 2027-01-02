@@ -186,7 +186,7 @@ func add_hand(card: Card):
 		old_zone_name+"から"+card.zone_name+"へ移動"
 	)
 
-func add_ultimate(card: Card, dkd: bool = false):
+func add_ultimate(card: Card, dkd: Variant = null):
 	var old_zone_name := card.zone_name
 	$Ultimate.add_card(card, Card.Zone.Ultimate, dkd)
 	board.add_log(

@@ -13,7 +13,10 @@ func get_cards() -> Array[Card]:
 func get_card_count() -> int:
 	return get_cards().size()
 
-func add_card(card: Card, zone: Card.Zone, dkd: bool = false):
+## dkdを指定したときだけdarkenedを変える。
+## 指定なしでは現在のdarkenedを保つ（使用済み切札等を
+## 移動で暗黙に解除しない為）
+func add_card(card: Card, zone: Card.Zone, dkd: Variant = null):
 	var t0 := Time.get_ticks_usec()
 	var t1 := Time.get_ticks_usec()
 	if card.get_parent():
@@ -25,7 +28,8 @@ func add_card(card: Card, zone: Card.Zone, dkd: bool = false):
 	t1 = Time.get_ticks_usec()
 	card.zone = zone
 	card.rotation = 0
-	card.darkened = dkd
+	if dkd != null:
+		card.darkened = dkd
 	Board.profile_add("Pile int", Time.get_ticks_usec() - t1)
 	t1 = Time.get_ticks_usec()
 	card.hide()
