@@ -67,11 +67,10 @@ func _stage_reaction_choice() -> void:
 					await _receive_damage(frame.first_damages[0])
 	)
 	_add_react_log(choiced_card, cards)
-	if choiced_card.actual(board) == Actual.Damage:
-		await _receive_damage(choiced_card)
-		_finish()
-		return
 	frame.chosen = choiced_card
+	if choiced_card.actual(board) == Actual.Damage:
+		frame.stage = Stage.DamageReceive
+		return
 	frame.stage = Stage.AfterReaction
 
 ## 段階: 対応解決と攻撃継続判定
@@ -110,8 +109,8 @@ func _stage_damage_choice() -> void:
 	_add_react_log(choiced_card, frame.second_damages)
 	if choiced_card.actual(board) != Actual.Damage:
 		assert(false, "Damage 以外がここに来る筈はない")
-	await _receive_damage(choiced_card)
-	_finish()
+	frame.chosen = choiced_card
+	frame.stage = Stage.DamageReceive
 
 func execute_temporary(
 	textures: Array[String], source: Card, new_board: Board
@@ -189,6 +188,7 @@ func _stage_damage_receive() -> void:
 	var damage = frame.chosen as Damage
 	await DamageReceive.new(damage, board, frame.card).receive()
 	await frame.attack.after_damage(damage, frame.card, board)
+	_finish()
 
 ## 実際にダメージを受ける処理
 ##
