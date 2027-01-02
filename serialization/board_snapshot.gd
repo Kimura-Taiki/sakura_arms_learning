@@ -54,6 +54,17 @@ func restore(board: Board) -> void:
 	blue.restore(board.blue)
 	red.restore(board.red)
 
+	# 二段階目：全カードが揃ってからtarget_cardを結び直す
+	for faction_snapshot in [blue, red]:
+		for card_snapshot in faction_snapshot.all_card_snapshots():
+			if card_snapshot.target_id < 0:
+				continue
+			var card := board.card_creator.get_card(
+				card_snapshot.id
+			)
+			if card != null:
+				card_snapshot.relink_target(card, board)
+
 	# ターン情報
 	board.turn_player = _get_faction(board, turn_player)
 	board.turn_count = turn_count
